@@ -22,13 +22,13 @@ Author: Miles Pan (mpan1206). Site language: zh-CN. Live at <https://mpan.dev>.
 | Code blocks     | `astro-expressive-code` (github-light / github-dark themes)                                                |
 | Diagrams        | `rehype-mermaid` (build-time SVG rendering of standard ```mermaid code blocks)                             |
 | Search          | `pagefind` ^1 (post-build index, React UI in `src/components/search/`)                                     |
-| OG images       | `satori` ^0.26 + `sharp` — dynamic PNG generation (`src/lib/og/`, `src/pages/og.png.ts`)                   |
+| OG images       | `satori` ^0.67 + `sharp` — dynamic PNG generation (`src/lib/og/`, `src/pages/og.png.ts`)                   |
 | Icons           | `lucide-react` + `react-icons` (for social/share icons)                                                    |
 | Font            | Inter Variable (`@fontsource-variable/inter`) + Noto Sans SC Bold (OG images)                              |
 | Language        | TypeScript strict (`extends: astro/tsconfigs/strict`), path alias `@/*` → `./src/*`                        |
 | Package manager | **pnpm** only (`packageManager` pinned in `package.json`)                                                  |
 | Node            | `engines.node` `>=24.0.0`                                                                                  |
-| Unit tests      | `vitest` ^4 — config in `vitest.config.ts`, test files at `tests/unit/**/*.test.ts`                        |
+| Unit tests      | `vitest` ^5 — config in `vitest.config.ts`, test files at `tests/unit/**/*.test.ts`                        |
 | E2E tests       | `@playwright/test` ^1 — config in `playwright.config.ts`, test files at `tests/e2e/**/*.spec.ts`           |
 
 ## Commands
@@ -119,7 +119,7 @@ src/
 │       ├── templates.ts       # OG image layout templates
 │       ├── theme.ts           # OG image color scheme
 │       ├── types.ts           # OG image types
-│       └── cache.ts           # In-memory render cache
+│       └── cache.ts           # Disk-backed PNG cache (.astro-cache/og-images)
 ├── utils/
 │   ├── getPostPaths.ts        # Collect post slugs for static paths
 │   ├── readingTime.ts         # Word-count based reading time
@@ -193,7 +193,7 @@ Dynamic Open Graph images are generated at build time using `satori` (JSX → SV
 - `fonts.ts` loads Inter + Noto Sans SC Bold
 - `templates.ts` defines the image layout as JSX
 - `renderer.ts` wraps satori + sharp
-- `cache.ts` provides an in-memory LRU cache for renders
+- `cache.ts` provides a disk-backed PNG cache in `.astro-cache/og-images/`
 
 Endpoints: `/og.png` (default) and `/posts/:slug/og.png` (per-post).
 

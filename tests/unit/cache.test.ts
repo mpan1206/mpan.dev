@@ -3,55 +3,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-// Inline the cache logic to test against a temp directory
-// (avoids polluting the project's .astro-cache during tests)
-
-function getHash(data: string): string {
-  return crypto.createHash('md5').update(data).digest('hex')
-}
-
-async function getCachedOgImage(
-  cacheDir: string,
-  key: string,
-  contentToHash: string
-): Promise<Buffer | null> {
-  const hash = getHash(contentToHash)
-  const cacheFilePath = path.join(cacheDir, `${key}-${hash}.png`)
-  try {
-    await fs.access(cacheFilePath)
-    return await fs.readFile(cacheFilePath)
-  } catch {
-    return null
-  }
-}
-
-async function setCachedOgImage(
-  cacheDir: string,
-  key: string,
-  contentToHash: string,
-  imageBuffer: Buffer
-): Promise<void> {
-  const hash = getHash(contentToHash)
-  const cacheFilePath = path.join(cacheDir, `${key}-${hash}.png`)
-  try {
-    await fs.mkdir(cacheDir, { recursive: true })
-    // Clean up older cache files for this key
-    try {
-      const files = await fs.readdir(cacheDir)
-      for (const file of files) {
-        if (file.startsWith(`${key}-`) && file.endsWith('.png') && file !== `${key}-${hash}.png`) {
-          await fs.unlink(path.join(cacheDir, file))
-        }
-      }
-    } catch {
-      // Ignore cleanup errors
-    }
-    await fs.writeFile(cacheFilePath, imageBuffer)
-  } catch (error) {
-    throw new Error(`Failed to write cache`, { cause: error })
-  }
-}
+import { getCachedOgImage, setCachedOgImage } from '@/lib/og/cache'
 
 describe('OG image cache', () => {
   let tmpDir: string
@@ -65,7 +17,7 @@ describe('OG image cache', () => {
   })
 
   it('returns null on cache miss', async () => {
-    const result = await getCachedOgImage(tmpDir, 'post-slug', 'some content')
+    const result = await getCachedOgImage('post-slug', 'some content', tmpDir)
     expect(result).toBeNull()
   })
 
@@ -74,8 +26,8 @@ describe('OG image cache', () => {
     const content = 'title: Hello World'
     const buffer = Buffer.from('fake-png-data')
 
-    await setCachedOgImage(tmpDir, key, content, buffer)
-    const result = await getCachedOgImage(tmpDir, key, content)
+    await setCachedOgImage(key, content, buffer, tmpDir)
+    const result = await getCachedOgImage(key, content, tmpDir)
 
     expect(result).not.toBeNull()
     expect(result!.equals(buffer)).toBe(true)
@@ -83,17 +35,17 @@ describe('OG image cache', () => {
 
   it('returns null for a different content hash (cache miss)', async () => {
     const key = 'post-slug'
-    await setCachedOgImage(tmpDir, key, 'original content', Buffer.from('img-v1'))
+    await setCachedOgImage(key, 'original content', Buffer.from('img-v1'), tmpDir)
 
     // Different content → different hash → cache miss
-    const result = await getCachedOgImage(tmpDir, key, 'different content')
+    const result = await getCachedOgImage(key, 'different content', tmpDir)
     expect(result).toBeNull()
   })
 
   it('cleans up old cache files when content changes', async () => {
     const key = 'post-slug'
-    await setCachedOgImage(tmpDir, key, 'content-v1', Buffer.from('img-v1'))
-    await setCachedOgImage(tmpDir, key, 'content-v2', Buffer.from('img-v2'))
+    await setCachedOgImage(key, 'content-v1', Buffer.from('img-v1'), tmpDir)
+    await setCachedOgImage(key, 'content-v2', Buffer.from('img-v2'), tmpDir)
 
     const files = await fs.readdir(tmpDir)
     const keyFiles = files.filter((f) => f.startsWith(`${key}-`))
@@ -106,11 +58,11 @@ describe('OG image cache', () => {
     const bufferA = Buffer.from('img-a')
     const bufferB = Buffer.from('img-b')
 
-    await setCachedOgImage(tmpDir, 'key-a', content, bufferA)
-    await setCachedOgImage(tmpDir, 'key-b', content, bufferB)
+    await setCachedOgImage('key-a', content, bufferA, tmpDir)
+    await setCachedOgImage('key-b', content, bufferB, tmpDir)
 
-    const resultA = await getCachedOgImage(tmpDir, 'key-a', content)
-    const resultB = await getCachedOgImage(tmpDir, 'key-b', content)
+    const resultA = await getCachedOgImage('key-a', content, tmpDir)
+    const resultB = await getCachedOgImage('key-b', content, tmpDir)
 
     expect(resultA!.equals(bufferA)).toBe(true)
     expect(resultB!.equals(bufferB)).toBe(true)
@@ -118,16 +70,28 @@ describe('OG image cache', () => {
 
   it('creates cache directory automatically if it does not exist', async () => {
     const nestedDir = path.join(tmpDir, 'nested', 'og-images')
-    await setCachedOgImage(nestedDir, 'key', 'content', Buffer.from('data'))
+    await setCachedOgImage('key', 'content', Buffer.from('data'), nestedDir)
 
-    const result = await getCachedOgImage(nestedDir, 'key', 'content')
+    const result = await getCachedOgImage('key', 'content', nestedDir)
     expect(result).not.toBeNull()
+  })
+
+  it('supports nested slug keys and cleans up old files in subdirectories', async () => {
+    const key = '2026/nested-post'
+    await setCachedOgImage(key, 'v1', Buffer.from('img-v1'), tmpDir)
+    await setCachedOgImage(key, 'v2', Buffer.from('img-v2'), tmpDir)
+
+    const result = await getCachedOgImage(key, 'v2', tmpDir)
+    expect(result!.equals(Buffer.from('img-v2'))).toBe(true)
+
+    const files = await fs.readdir(path.join(tmpDir, '2026'))
+    expect(files.filter((f) => f.startsWith('nested-post-'))).toHaveLength(1)
   })
 
   it('uses MD5 hash of content as cache key', async () => {
     const key = 'slug'
     const content = 'my content'
-    await setCachedOgImage(tmpDir, key, content, Buffer.from('img'))
+    await setCachedOgImage(key, content, Buffer.from('img'), tmpDir)
 
     const expectedHash = crypto.createHash('md5').update(content).digest('hex')
     const files = await fs.readdir(tmpDir)

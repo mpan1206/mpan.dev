@@ -8,9 +8,13 @@ function getHash(data: string): string {
   return crypto.createHash('md5').update(data).digest('hex')
 }
 
-export async function getCachedOgImage(key: string, contentToHash: string): Promise<Buffer | null> {
+export async function getCachedOgImage(
+  key: string,
+  contentToHash: string,
+  cacheDir: string = CACHE_DIR
+): Promise<Buffer | null> {
   const hash = getHash(contentToHash)
-  const cacheFilePath = path.join(CACHE_DIR, `${key}-${hash}.png`)
+  const cacheFilePath = path.join(cacheDir, `${key}-${hash}.png`)
 
   try {
     // Check if cache file exists
@@ -27,21 +31,25 @@ export async function getCachedOgImage(key: string, contentToHash: string): Prom
 export async function setCachedOgImage(
   key: string,
   contentToHash: string,
-  imageBuffer: Buffer
+  imageBuffer: Buffer,
+  cacheDir: string = CACHE_DIR
 ): Promise<void> {
   const hash = getHash(contentToHash)
-  const cacheFilePath = path.join(CACHE_DIR, `${key}-${hash}.png`)
+  const cacheFilePath = path.join(cacheDir, `${key}-${hash}.png`)
+  const targetDir = path.dirname(cacheFilePath)
+  const filePrefix = `${path.basename(key)}-`
+  const targetFileName = path.basename(cacheFilePath)
 
   try {
-    // Ensure cache directory exists
-    await fs.mkdir(CACHE_DIR, { recursive: true })
+    // Ensure cache directory (and any nested slug subdirectories) exists
+    await fs.mkdir(targetDir, { recursive: true })
 
     // Clean up older cache files for this key to prevent cache inflation
     try {
-      const files = await fs.readdir(CACHE_DIR)
+      const files = await fs.readdir(targetDir)
       for (const file of files) {
-        if (file.startsWith(`${key}-`) && file.endsWith('.png') && file !== `${key}-${hash}.png`) {
-          await fs.unlink(path.join(CACHE_DIR, file))
+        if (file.startsWith(filePrefix) && file.endsWith('.png') && file !== targetFileName) {
+          await fs.unlink(path.join(targetDir, file))
         }
       }
     } catch (err) {

@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { SearchGroup } from './SearchGroup'
 import { SearchHit } from './SearchHit'
 import type { ResolvedPagefindHit } from '@/types'
@@ -49,27 +50,26 @@ export function SearchResults({
   })
 
   return (
-    <div
-      ref={containerRef}
-      className="max-h-[400px] overflow-y-auto px-4 py-2 max-sm:max-h-none max-sm:min-h-0 max-sm:flex-1"
-    >
-      {Object.entries(grouped).map(([groupName, groupData]) => (
-        <SearchGroup key={groupName} title={groupName}>
-          {groupData.hits.map((hit, localIdx) => {
-            const globalIdx = groupData.startIndex + localIdx
-            return (
-              <SearchHit
-                key={hit.id}
-                hit={hit}
-                isSelected={globalIdx === activeIndex}
-                onClick={onClickHit}
-                onMouseEnter={() => setActiveIndex(globalIdx)}
-              />
-            )
-          })}
-        </SearchGroup>
-      ))}
-    </div>
+    <ScrollArea className="max-h-[400px] max-sm:max-h-none max-sm:min-h-0 max-sm:flex-1">
+      <div ref={containerRef} className="px-4 py-2">
+        {Object.entries(grouped).map(([groupName, groupData]) => (
+          <SearchGroup key={groupName} title={groupName}>
+            {groupData.hits.map((hit, localIdx) => {
+              const globalIdx = groupData.startIndex + localIdx
+              return (
+                <SearchHit
+                  key={hit.id}
+                  hit={hit}
+                  isSelected={globalIdx === activeIndex}
+                  onClick={onClickHit}
+                  onMouseEnter={() => setActiveIndex(globalIdx)}
+                />
+              )
+            })}
+          </SearchGroup>
+        ))}
+      </div>
+    </ScrollArea>
   )
 }
 export default SearchResults

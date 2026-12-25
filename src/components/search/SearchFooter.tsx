@@ -1,3 +1,5 @@
+import { Kbd, KbdGroup } from '@/components/ui/kbd'
+
 interface SearchFooterProps {
   isMobile?: boolean
 }
@@ -8,26 +10,20 @@ export function SearchFooter({ isMobile }: SearchFooterProps) {
       <div className="flex w-full items-center justify-between">
         {!isMobile && (
           <div className="flex gap-4 max-sm:hidden">
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-              <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[calc(var(--radius)*0.6)] border border-border bg-muted px-1 text-[11px]">
-                ↑
-              </kbd>
-              <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[calc(var(--radius)*0.6)] border border-border bg-muted px-1 text-[11px]">
-                ↓
-              </kbd>
-              <span className="text-[10px] text-muted-foreground">导航</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <KbdGroup>
+                <Kbd>↑</Kbd>
+                <Kbd>↓</Kbd>
+              </KbdGroup>
+              <span className="text-[10px]">导航</span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-              <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[calc(var(--radius)*0.6)] border border-border bg-muted px-1 text-[11px]">
-                ↵
-              </kbd>
-              <span className="text-[10px] text-muted-foreground">选择</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <Kbd>↵</Kbd>
+              <span className="text-[10px]">选择</span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-              <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[calc(var(--radius)*0.6)] border border-border bg-muted px-1 text-[11px]">
-                esc
-              </kbd>
-              <span className="text-[10px] text-muted-foreground">关闭</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <Kbd>esc</Kbd>
+              <span className="text-[10px]">关闭</span>
             </div>
           </div>
         )}

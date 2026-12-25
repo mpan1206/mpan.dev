@@ -1,9 +1,9 @@
 ---
+import CodeBlockCopyIsland from '@/components/CodeBlockCopyIsland.astro'
 import { HighlightedCodeContent } from '@/components/HighlightedCodeContent'
 import {
   CodeBlock,
   CodeBlockActions,
-  CodeBlockCopyButton,
   CodeBlockHeader,
   CodeBlockTitle,
 } from '@/components/ui/code-block'
@@ -27,12 +27,12 @@ const tokens = language ? await tokenizeCode(code, language) : null
     <CodeBlockHeader>
       <CodeBlockTitle>{title}</CodeBlockTitle>
       <CodeBlockActions>
-        <CodeBlockCopyButton client:idle value={code} />
+        <CodeBlockCopyIsland value={code} />
       </CodeBlockActions>
     </CodeBlockHeader>
   ) : (
     <CodeBlockActions>
-      <CodeBlockCopyButton client:idle value={code} />
+      <CodeBlockCopyIsland value={code} />
     </CodeBlockActions>
   )}
   <HighlightedCodeContent code={code} tokens={tokens} />

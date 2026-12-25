@@ -1,0 +1,11 @@
+---
+import { PostCodeCopyButton } from '@/components/HighlightedCodeContent'
+
+interface Props {
+  value: string
+}
+
+const { value } = Astro.props
+---
+
+<PostCodeCopyButton client:idle value={value} />

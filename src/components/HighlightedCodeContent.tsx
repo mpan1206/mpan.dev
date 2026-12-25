@@ -1,9 +1,18 @@
-import { CodeBlockContent, CodeBlockLine } from '@/components/ui/code-block'
+import { CodeBlockContent, CodeBlockCopyButton, CodeBlockLine } from '@/components/ui/code-block'
 import type { HighlightToken } from '@/lib/highlighter'
 
 interface HighlightedCodeContentProps {
   code: string
   tokens: HighlightToken[][] | null
+}
+
+/**
+ * Thin React wrapper with a plain `{ value: string }` prop type so Astro's
+ * language server accepts `client:idle` without stumbling on `@base-ui/react`
+ * `ButtonProps` intersections.
+ */
+export function PostCodeCopyButton({ value }: { value: string }) {
+  return <CodeBlockCopyButton value={value} />
 }
 
 /**

@@ -14,6 +14,7 @@ import { Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { SocialIcon } from '@/components/SocialIcon'
 import Callout from '@/components/Callout'
+import MdxPre from '@/components/MdxPre.astro'
 import { getReadingTime } from '@/utils/readingTime'
 import { getPostUrl } from '@/utils/getPostPaths'
 import config from '@/config'
@@ -94,7 +95,7 @@ const structuredData = {
         </header>
 
         <div class="slide-enter-content prose prose-base mb-12 max-w-none dark:prose-invert prose-headings:font-bold prose-a:text-primary hover:prose-a:text-primary/80">
-          <Content components={{ Callout }} />
+          <Content components={{ Callout, pre: MdxPre }} />
         </div>
 
         <div

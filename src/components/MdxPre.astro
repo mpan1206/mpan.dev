@@ -1,0 +1,39 @@
+---
+import { HighlightedCodeContent } from '@/components/HighlightedCodeContent'
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+} from '@/components/ui/code-block'
+import { tokenizeCode } from '@/lib/highlighter'
+import { extractCodeFromSlotHtml } from '@/utils/codeBlock'
+
+interface Props {
+  'data-language'?: string
+  'data-title'?: string
+  class?: string
+}
+
+const { 'data-language': language = '', 'data-title': title } = Astro.props
+const slotHtml = await Astro.slots.render('default')
+const code = extractCodeFromSlotHtml(slotHtml)
+const tokens = language ? await tokenizeCode(code, language) : null
+---
+
+<CodeBlock className="not-prose my-6">
+  {title ? (
+    <CodeBlockHeader>
+      <CodeBlockTitle>{title}</CodeBlockTitle>
+      <CodeBlockActions>
+        <CodeBlockCopyButton client:idle value={code} />
+      </CodeBlockActions>
+    </CodeBlockHeader>
+  ) : (
+    <CodeBlockActions>
+      <CodeBlockCopyButton client:idle value={code} />
+    </CodeBlockActions>
+  )}
+  <HighlightedCodeContent code={code} tokens={tokens} />
+</CodeBlock>

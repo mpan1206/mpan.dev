@@ -287,28 +287,20 @@ const experiences = [
   <Main flush>
     {/* 1. Self-Introduction Hero Band */}
     <section class="w-full bg-background">
-      <div class="wrapper px-5 pt-16 pb-14 text-center sm:px-8 sm:pt-24 sm:pb-20 lg:px-10">
-        <div class="inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1 font-mono text-[11px] tracking-wide text-muted-foreground">
-          <span
-            class="vz-status-dot size-1.5 rounded-full bg-emerald-500"
-            aria-hidden="true"
-          ></span>
-          <span>mpan.dev / building</span>
-        </div>
-
-        <h1 class="vz-shine-text mx-auto mt-6 max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+      <div class="wrapper px-5 pt-8 pb-7 text-center sm:px-8 sm:pt-10 sm:pb-9 lg:px-10">
+        <h1 class="vz-shine-text mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
           Hey! I’m Min Pan
         </h1>
 
-        <p class="mx-auto mt-5 max-w-xl text-base font-medium text-foreground/90 sm:text-lg">
+        <p class="mx-auto mt-3 text-base font-medium text-foreground/90 sm:text-lg">
           一名普通的前端开发工程师
         </p>
 
-        <p class="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          平时写前端与鸿蒙，也折腾后端、音视频与 AI 工程化；喜欢把复杂的东西做简单。
+        <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          做过鸿蒙原生应用、企业级 Web 与多人音视频产品，目前在转型为人工智能开发者。
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
           <a
             href="/posts/"
             class="inline-flex items-center gap-1.5 border border-primary bg-primary px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -325,7 +317,7 @@ const experiences = [
         </div>
 
         {heroSocials.length > 0 && (
-          <div class="mt-8 flex flex-wrap items-center justify-center gap-1.5">
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-1.5">
             {heroSocials.map((s) => (
               <a
                 href={s.url}
@@ -358,7 +350,7 @@ const experiences = [
               id="tech-stack-heading"
               class="text-2xl font-medium tracking-tight text-foreground md:text-3xl"
             >
-              略懂一点
+              技术领域
             </h2>
           </div>
           <span class="font-mono text-xs tracking-wide text-muted-foreground uppercase">

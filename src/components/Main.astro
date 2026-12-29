@@ -4,30 +4,37 @@ type Props = {
   pageDesc?: string
   class?: string
   recordBackUrl?: boolean
+  flush?: boolean
 }
 
-const { pageTitle, pageDesc, class: className, recordBackUrl = true } = Astro.props
+const { pageTitle, pageDesc, class: className, recordBackUrl = true, flush = false } = Astro.props
 
 const backUrl = recordBackUrl ? Astro.url.pathname : undefined
 ---
 
-<main
-  id="main-content"
-  data-backurl={backUrl}
-  class:list={[
-    'mx-auto flex w-full grow flex-col px-4 pt-20 pb-12 sm:px-6 sm:pt-24 sm:pb-16 lg:px-8',
-    className,
-  ]}
->
-  {pageTitle && (
-    <div class="mb-12">
-      <h1 class="mb-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-        {pageTitle}
-      </h1>
-      {pageDesc && <p class="text-xl text-muted-foreground">{pageDesc}</p>}
+<main id="main-content" data-backurl={backUrl} class="flex w-full grow flex-col">
+  {flush ? (
+    <slot />
+  ) : (
+    <div class="wrapper flex grow flex-col">
+      <div
+        class:list={[
+          'mx-auto flex w-full grow flex-col px-5 pt-10 pb-12 sm:px-8 sm:pt-14 sm:pb-16 lg:px-10',
+          className,
+        ]}
+      >
+        {pageTitle && (
+          <div class="mb-12">
+            <h1 class="mb-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+              {pageTitle}
+            </h1>
+            {pageDesc && <p class="text-xl text-muted-foreground">{pageDesc}</p>}
+          </div>
+        )}
+        <slot />
+      </div>
     </div>
   )}
-  <slot />
 </main>
 
 <script>

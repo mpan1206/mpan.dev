@@ -33,20 +33,6 @@
 }
 
 /* =========================
-   Navbar animation
-   ========================= */
-
-@keyframes navbar-border-reveal {
-  from {
-    border-color: transparent;
-  }
-
-  to {
-    border-color: color-mix(in oklch, var(--border) 85%, transparent);
-  }
-}
-
-/* =========================
    Content enter animation
    ========================= */
 

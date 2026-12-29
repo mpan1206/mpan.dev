@@ -10,27 +10,52 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
 ---
 
 <nav
+  aria-label="文章目录"
   class="slide-enter hidden-scrollbar max-h-[calc(100vh-8rem)] overflow-y-auto"
   style="--enter-stage: 3;"
 >
-  <h2 class="mb-4 text-base font-semibold tracking-tight">目录</h2>
+  <p class="mb-4 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+    // Outline
+  </p>
   {filteredHeadings.length === 0 ? (
     <p class="text-sm text-muted-foreground">暂无目录</p>
   ) : (
-    <ul id="toc" class="flex flex-col gap-2.5 text-sm text-muted-foreground">
-      {filteredHeadings.map((heading) => (
-        <li
-          class={`line-clamp-2 transition-colors hover:text-foreground ${heading.depth === 3 ? 'ml-4 text-[13px]' : ''}`}
-        >
-          <a href={`#${heading.slug}`}>{heading.text}</a>
-        </li>
-      ))}
-    </ul>
+    <div class="relative border-l border-border">
+      <span
+        id="toc-marker"
+        aria-hidden="true"
+        class="pointer-events-none absolute -left-px w-px bg-foreground opacity-0 transition-[top,height,opacity] duration-200 ease-out"
+      ></span>
+      <ul id="toc" class="flex flex-col text-sm text-muted-foreground">
+        {filteredHeadings.map((heading) => (
+          <li class={heading.depth === 3 ? 'pl-3' : ''}>
+            <a
+              href={`#${heading.slug}`}
+              class="block truncate py-1.5 pl-4 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )}
 </nav>
 
 <script>
   let observer: IntersectionObserver | null = null
+
+  function moveMarker(activeLink: HTMLElement | null) {
+    const marker = document.getElementById('toc-marker')
+    if (!marker) return
+    if (!activeLink) {
+      marker.style.opacity = '0'
+      return
+    }
+    marker.style.top = `${activeLink.offsetTop}px`
+    marker.style.height = `${activeLink.offsetHeight}px`
+    marker.style.opacity = '1'
+  }
 
   function setupTocObserver() {
     // Disconnect any previous observer from a prior navigation
@@ -38,7 +63,7 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
     observer = null
 
     const headings = document.querySelectorAll('.prose h2, .prose h3')
-    const tocLinks = document.querySelectorAll('#toc a')
+    const tocLinks = document.querySelectorAll<HTMLAnchorElement>('#toc a')
 
     if (headings.length > 0 && tocLinks.length > 0) {
       observer = new IntersectionObserver(
@@ -46,13 +71,16 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               tocLinks.forEach((link) => {
-                link.classList.remove('text-primary', 'font-medium')
+                link.classList.remove('text-foreground', 'font-medium')
                 link.classList.add('text-muted-foreground')
               })
-              const activeLink = document.querySelector(`#toc a[href="#${entry.target.id}"]`)
+              const activeLink = document.querySelector<HTMLAnchorElement>(
+                `#toc a[href="#${entry.target.id}"]`
+              )
               if (activeLink) {
                 activeLink.classList.remove('text-muted-foreground')
-                activeLink.classList.add('text-primary', 'font-medium')
+                activeLink.classList.add('text-foreground', 'font-medium')
+                moveMarker(activeLink)
               }
             }
           })

@@ -30,10 +30,26 @@ const projectsData = sortedProjects.map((project) => ({
 
 <Layout title="项目" ogType="website">
   <Header activeNav="projects" />
-  <Main class="max-w-6xl" pageTitle="项目" pageDesc="我创建或维护的开源项目与实践">
-    <div class="slide-enter-content">
-      <ProjectList client:load projects={projectsData} />
-    </div>
+  <Main flush>
+    <section class="w-full">
+      <div class="wrapper px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
+        <p class="mb-3 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          // Projects
+        </p>
+        <h1 class="mb-3 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">项目</h1>
+        <p class="max-w-2xl text-base text-muted-foreground sm:text-lg">
+          我创建或维护的开源项目与实践。
+        </p>
+      </div>
+    </section>
+
+    <section class="w-full grow border-t border-border">
+      <div class="wrapper wrapper--ticks flex h-full flex-col">
+        <div class="slide-enter-content flex grow flex-col">
+          <ProjectList client:load projects={projectsData} />
+        </div>
+      </div>
+    </section>
   </Main>
   <Footer />
 </Layout>

@@ -10,7 +10,7 @@ import BackButton from '@/components/BackButton.astro'
 import BackToTop from '@/components/BackToTop.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
 import { MobileTableOfContents } from '@/components/MobileTableOfContents'
-import { Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Calendar, Clock, ChevronLeft, ChevronRight, Link2, Check } from 'lucide-react'
 
 import { SocialIcon } from '@/components/SocialIcon'
 import Callout from '@/components/Callout'
@@ -32,9 +32,11 @@ const { site, share } = config
 const postUrl = getPostUrl(entry.id)
 const prevUrl = prevEntry ? getPostUrl(prevEntry.id) : null
 const nextUrl = nextEntry ? getPostUrl(nextEntry.id) : null
+const coverImage = entry.data.image ?? postUrl.replace(/\/$/, '.png')
 const ogImage = entry.data.image
   ? new URL(entry.data.image, Astro.url).href
   : new URL(postUrl.replace(/\/$/, '.png'), Astro.url).href
+const formattedDate = `${entry.data.publishDate.getFullYear()}-${String(entry.data.publishDate.getMonth() + 1).padStart(2, '0')}-${String(entry.data.publishDate.getDate()).padStart(2, '0')}`
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -64,128 +66,208 @@ const structuredData = {
   </Fragment>
 
   <Header />
-  <Main recordBackUrl={false} class="max-w-350">
-    <div class="flex flex-col lg:flex-row lg:justify-center lg:gap-12 xl:gap-20">
-      <div class="hidden w-64 shrink-0 lg:block"></div>
+  <Main recordBackUrl={false} flush>
+    {/* Article Hero Band (2-part: title left, cover image right) */}
+    <section class="w-full" data-pagefind-body>
+      <div class="wrapper">
+        <div class="flex flex-col gap-8 px-5 py-10 sm:px-8 sm:py-12 lg:flex-row lg:items-stretch lg:gap-10 lg:px-10 lg:py-14">
+          <div class="flex min-w-0 flex-1 flex-col justify-between">
+            <div>
+              <div data-pagefind-ignore class="mb-6">
+                <BackButton />
+              </div>
 
-      <article class="slide-enter-content w-full max-w-3xl min-w-0" data-pagefind-body>
-        <div data-pagefind-ignore>
-          <BackButton className="mb-8" />
-        </div>
-        <header class="mb-12 text-left">
-          <h1 class="mb-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            {entry.data.title}
-          </h1>
-          <div class="flex items-center justify-start gap-4 text-sm text-muted-foreground">
-            <div class="flex items-center gap-1.5">
-              <Calendar className="size-4" />
-              <time datetime={entry.data.publishDate.toISOString()}>
-                {entry.data.publishDate.toLocaleDateString('zh-CN', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
+              <p class="mb-3 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                // {entry.data.tags?.[0] ?? 'Post'}
+              </p>
+
+              <h1 class="text-3xl leading-tight font-semibold tracking-tight text-pretty text-foreground md:text-4xl xl:text-[2.75rem]">
+                {entry.data.title}
+              </h1>
             </div>
-            <div class="flex items-center gap-1.5">
-              <Clock className="size-4" />
-              <span>{readingTime}</span>
+
+            <div class="mt-8 flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+              <Calendar className="size-3.5" />
+              <time datetime={entry.data.publishDate.toISOString()}>{formattedDate}</time>
             </div>
           </div>
-        </header>
 
-        <div class="slide-enter-content prose prose-base mb-12 max-w-none dark:prose-invert prose-headings:font-bold prose-a:text-primary hover:prose-a:text-primary/80">
-          <Content components={{ Callout, pre: MdxPre }} />
+          <div class="aspect-[2/1] w-full shrink-0 overflow-hidden border border-border bg-muted lg:w-[420px] xl:w-[560px]">
+            <img
+              src={coverImage}
+              alt={entry.data.title}
+              class="h-full w-full object-cover"
+              decoding="async"
+            />
+          </div>
         </div>
 
+        {/* Metadata & Share Bar */}
         <div
           data-pagefind-ignore
-          class="mt-8 flex flex-col justify-between gap-6 border-t border-border/50 pt-8 sm:flex-row sm:items-start"
+          class="flex flex-col gap-4 border-t border-border px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-10"
         >
-          <div class="flex min-h-6 flex-1 flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-mono text-xs font-medium text-foreground">{site.meta.author}</span>
             {entry.data.tags && entry.data.tags.length > 0 && (
               <>
-                <span class="mr-2 text-sm font-medium text-muted-foreground">标签</span>
-                {entry.data.tags.map((tag) => (
-                  <Badge variant="secondary">{tag}</Badge>
-                ))}
+                <span class="text-border">|</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {entry.data.tags.map((tag) => (
+                    <Badge
+                      variant="secondary"
+                      className="rounded-none border border-border bg-background font-mono text-[11px] font-normal text-muted-foreground"
+                    >
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
               </>
             )}
           </div>
-          <div class="flex h-6 shrink-0 items-center gap-2 sm:self-start">
-            <span class="mr-2 text-sm font-medium text-muted-foreground">分享</span>
-            {share.map((s) => (
-              <a
-                href={generateShareUrl(
-                  s.name,
-                  new URL(postUrl, site.meta.url).href,
-                  entry.data.title,
-                  entry.data.description
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.linkTitle}
-                title={s.linkTitle}
-                class={buttonVariants({
-                  variant: 'ghost',
-                  size: 'icon-xs',
-                  className: 'rounded-full',
-                })}
+
+          <div class="flex shrink-0 items-center justify-between gap-4 sm:justify-start lg:justify-end">
+            <div class="flex items-center gap-1.5 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+              <Clock className="size-3.5" />
+              <span>{readingTime}</span>
+            </div>
+
+            <div class="flex items-center divide-x divide-border border border-border">
+              <button
+                type="button"
+                data-copy-link
+                data-copy-url={new URL(postUrl, site.meta.url).href}
+                aria-label="复制文章链接"
+                class="inline-flex h-6 cursor-pointer items-center gap-1.5 bg-background px-2.5 font-mono text-[11px] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                <SocialIcon name={s.name} className="size-3.5" />
-              </a>
-            ))}
+                <Link2 className="size-3" data-copy-icon />
+                <Check className="hidden size-3" data-copied-icon />
+                <span data-copy-label>复制链接</span>
+              </button>
+              {share.map((s) => (
+                <a
+                  href={generateShareUrl(
+                    s.name,
+                    new URL(postUrl, site.meta.url).href,
+                    entry.data.title,
+                    entry.data.description
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.linkTitle}
+                  title={s.linkTitle}
+                  class={buttonVariants({
+                    variant: 'ghost',
+                    size: 'icon-xs',
+                    className: 'rounded-none',
+                  })}
+                >
+                  <SocialIcon name={s.name} className="size-3.5" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        {(prevEntry || nextEntry) && (
+    {/* Article Body Band (2-column: Left TOC sidebar + Right Prose) */}
+    <section class="w-full grow border-t border-border">
+      <div class="wrapper wrapper--ticks flex h-full flex-col lg:flex-row">
+        <aside class="hidden shrink-0 border-r border-border lg:block lg:w-64 xl:w-72">
+          <div class="sticky top-24 px-6 py-12 lg:px-8">
+            {headings.length > 0 && <TableOfContents headings={headings} />}
+          </div>
+        </aside>
+
+        <article
+          class="slide-enter-content min-w-0 flex-1 px-5 py-10 sm:px-8 sm:py-12 lg:px-14 lg:py-14 xl:px-20"
+          data-pagefind-body
+        >
+          <div class="post-prose prose prose-base mx-auto max-w-3xl dark:prose-invert prose-headings:font-semibold prose-a:text-primary prose-a:underline-offset-4 hover:prose-a:text-primary/80">
+            <Content components={{ Callout, pre: MdxPre }} />
+          </div>
+        </article>
+      </div>
+    </section>
+
+    {/* Prev / Next Pagination Band */}
+    {(prevEntry || nextEntry) && (
+      <section class="w-full border-t border-border" data-pagefind-ignore>
+        <div class="wrapper wrapper--ticks">
           <nav
-            data-pagefind-ignore
-            class="mt-12 flex flex-col items-center justify-between gap-6 border-t border-border/50 pt-8 sm:flex-row"
+            class="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0"
             aria-label="Pagination"
           >
             {prevEntry ? (
               <a
                 href={prevUrl}
-                class="group flex w-full flex-col gap-2 rounded-lg border border-border/30 p-4 text-left transition-colors hover:border-border/70 hover:bg-muted/50 sm:w-1/2"
+                class="group flex flex-col gap-2 p-5 text-left transition-colors hover:bg-muted/60 sm:p-8"
               >
-                <span class="flex items-center gap-1 text-sm text-muted-foreground">
-                  <ChevronLeft className="size-4" /> 上一篇
+                <span class="flex items-center gap-1 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  <ChevronLeft className="size-3.5" /> // Prev
                 </span>
-                <span class="line-clamp-2 text-lg font-medium transition-colors group-hover:text-primary">
+                <span class="line-clamp-2 text-lg font-medium text-foreground transition-colors group-hover:text-primary">
                   {prevEntry.data.title}
                 </span>
               </a>
             ) : (
-              <div class="hidden sm:block sm:w-1/2" />
+              <div class="hidden sm:block" />
             )}
 
             {nextEntry ? (
               <a
                 href={nextUrl}
-                class="group flex w-full flex-col items-start gap-2 rounded-lg border border-border/30 p-4 text-left transition-colors hover:border-border/70 hover:bg-muted/50 sm:w-1/2 sm:items-end sm:text-right"
+                class="group flex flex-col items-start gap-2 p-5 text-left transition-colors hover:bg-muted/60 sm:items-end sm:p-8 sm:text-right"
               >
-                <span class="flex items-center gap-1 text-sm text-muted-foreground">
-                  下一篇 <ChevronRight className="size-4" />
+                <span class="flex items-center gap-1 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  // Next <ChevronRight className="size-3.5" />
                 </span>
-                <span class="line-clamp-2 text-left text-lg font-medium transition-colors group-hover:text-primary sm:text-right">
+                <span class="line-clamp-2 text-left text-lg font-medium text-foreground transition-colors group-hover:text-primary sm:text-right">
                   {nextEntry.data.title}
                 </span>
               </a>
             ) : (
-              <div class="hidden sm:block sm:w-1/2" />
+              <div class="hidden sm:block" />
             )}
           </nav>
-        )}
-      </article>
-      <aside class="hidden w-64 shrink-0 lg:block">
-        <div class="fixed top-36 w-64">
-          {headings.length > 0 && <TableOfContents headings={headings} />}
         </div>
-      </aside>
-    </div>
+      </section>
+    )}
+
     {headings.length > 0 && <MobileTableOfContents headings={headings} client:idle />}
     <BackToTop />
   </Main>
   <Footer />
 </Layout>
+
+<script>
+  function setupCopyLink() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return
+      btn.dataset.bound = 'true'
+      btn.addEventListener('click', async () => {
+        const url = btn.dataset.copyUrl ?? window.location.href
+        const label = btn.querySelector('[data-copy-label]')
+        const copyIcon = btn.querySelector('[data-copy-icon]')
+        const copiedIcon = btn.querySelector('[data-copied-icon]')
+        try {
+          await navigator.clipboard.writeText(url)
+          if (label) label.textContent = '已复制'
+          copyIcon?.classList.add('hidden')
+          copiedIcon?.classList.remove('hidden')
+          window.setTimeout(() => {
+            if (label) label.textContent = '复制链接'
+            copyIcon?.classList.remove('hidden')
+            copiedIcon?.classList.add('hidden')
+          }, 1800)
+        } catch {
+          // Clipboard API unavailable
+        }
+      })
+    })
+  }
+
+  document.addEventListener('astro:page-load', setupCopyLink)
+</script>

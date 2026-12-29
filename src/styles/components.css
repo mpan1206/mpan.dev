@@ -1,20 +1,4 @@
 @layer components {
-  .navbar-border {
-    border-color: color-mix(in oklch, var(--border) 85%, transparent);
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .navbar-border {
-      border-color: transparent;
-
-      animation: navbar-border-reveal 1ms linear both;
-
-      animation-timeline: scroll(root);
-
-      animation-range: 0 60px;
-    }
-  }
-
   /* NProgress Customization */
   #nprogress {
     pointer-events: none;
@@ -33,6 +17,105 @@
     box-shadow:
       0 0 10px var(--primary),
       0 0 5px var(--primary) !important;
+  }
+
+  /* Architectural wireframe grid */
+  .wrapper {
+    position: relative;
+    margin-inline: auto;
+    border-color: var(--border);
+    overflow-x: clip;
+  }
+
+  @media (width >= 48rem) {
+    .wrapper {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      max-width: min(90rem, calc(100vw - 2rem));
+    }
+  }
+
+  .wrapper--ticks::before,
+  .tick-left::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-left: 5px solid var(--border);
+    pointer-events: none;
+  }
+
+  .wrapper--ticks::after,
+  .tick-right::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 5px solid transparent;
+    border-right: 5px solid var(--border);
+    pointer-events: none;
+  }
+
+  .wrapper--ticks-bottom::before {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-left: 5px solid var(--border);
+    pointer-events: none;
+  }
+
+  .wrapper--ticks-bottom::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 5px solid transparent;
+    border-right: 5px solid var(--border);
+    pointer-events: none;
+  }
+
+  /* Post prose hairline refinements */
+  .post-prose h2 {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .post-prose > h2:first-child {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+  }
+
+  .post-prose hr {
+    border-color: var(--border);
+  }
+
+  .post-prose blockquote {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+    font-style: normal;
   }
 
   /* Rehype Mermaid SVG responsiveness */

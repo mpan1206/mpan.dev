@@ -10,50 +10,73 @@ import { Home, ArrowLeft } from 'lucide-react'
 <Layout title="404 页面未找到" ogType="website">
   <Header />
 
-  <Main class="flex flex-col items-center justify-center py-16 sm:py-24">
-    <div class="slide-enter-content flex max-w-2xl flex-col items-center justify-center text-center">
-      <div class="relative">
-        <h1 class="bg-linear-to-b from-foreground to-foreground/50 bg-clip-text text-[8rem] leading-none font-extrabold tracking-tighter text-transparent drop-shadow-sm sm:text-[12rem]">
-          404
-        </h1>
-        <div class="absolute -inset-x-20 top-1/2 -z-10 h-1/2 -translate-y-1/2 animate-pulse rounded-full bg-linear-to-b from-primary/20 to-transparent opacity-50 blur-3xl dark:opacity-20"></div>
-      </div>
+  <Main flush>
+    <section class="w-full grow">
+      <div class="wrapper flex h-full flex-col justify-center px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
+        <div class="slide-enter-content max-w-2xl">
+          <p class="mb-4 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            // Error 404
+          </p>
+          <h1 class="font-mono text-6xl font-semibold tracking-tighter text-foreground sm:text-8xl">
+            404
+          </h1>
+          <p class="mt-4 text-lg text-muted-foreground sm:text-xl">糟糕！您访问的页面不存在。</p>
 
-      <p class="mb-10 text-xl font-medium text-muted-foreground sm:text-2xl">
-        糟糕！您访问的页面不存在
-      </p>
-
-      <div class="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-        <a href="/" class={buttonVariants({ size: 'lg' })}>
-          <Home className="size-4" />
-          返回首页
-        </a>
-        <button
-          onclick="window.history.back()"
-          class={buttonVariants({ variant: 'outline', size: 'lg' })}
-        >
-          <ArrowLeft className="size-4" />
-          返回上一页
-        </button>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="/" class={buttonVariants({ size: 'lg', className: 'rounded-none font-mono' })}>
+              <Home className="size-4" />
+              返回首页
+            </a>
+            <button
+              onclick="window.history.back()"
+              class={buttonVariants({
+                variant: 'outline',
+                size: 'lg',
+                className: 'rounded-none font-mono',
+              })}
+            >
+              <ArrowLeft className="size-4" />
+              返回上一页
+            </button>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <div class="mt-16 flex items-center justify-center gap-4 text-sm text-muted-foreground">
-        <span>您还可以去看看：</span>
-        <a
-          href="/posts/"
-          class="transition-colors hover:text-primary hover:underline hover:underline-offset-4"
+    <section class="w-full border-t border-border">
+      <div class="wrapper wrapper--ticks">
+        <nav
+          aria-label="推荐入口"
+          class="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0"
         >
-          最新文章
-        </a>
-        <span class="opacity-50">|</span>
-        <a
-          href="/projects/"
-          class="transition-colors hover:text-primary hover:underline hover:underline-offset-4"
-        >
-          开源项目
-        </a>
+          <a
+            href="/posts/"
+            class="group flex flex-col gap-2 p-5 transition-colors hover:bg-muted/60 sm:p-8"
+          >
+            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              // Blog
+            </span>
+            <span class="text-lg font-medium text-foreground transition-colors group-hover:text-primary">
+              浏览最新文章
+            </span>
+            <span class="text-sm text-muted-foreground">关于设计与工程的思考、教程和见解。</span>
+          </a>
+
+          <a
+            href="/projects/"
+            class="group flex flex-col gap-2 p-5 transition-colors hover:bg-muted/60 sm:p-8"
+          >
+            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              // Projects
+            </span>
+            <span class="text-lg font-medium text-foreground transition-colors group-hover:text-primary">
+              查看开源项目
+            </span>
+            <span class="text-sm text-muted-foreground">我创建或维护的开源项目与实践。</span>
+          </a>
+        </nav>
       </div>
-    </div>
+    </section>
   </Main>
 
   <Footer />

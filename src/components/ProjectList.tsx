@@ -60,52 +60,71 @@ export default function ProjectList({ projects }: ProjectListProps) {
   }, [projects, selectedCategory])
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Category Filter Tabs */}
-      {categories.length > 1 && (
-        <ToggleGroup
-          value={[selectedCategory]}
-          onValueChange={(values) => {
-            if (values.length > 0) {
-              setSelectedCategory(values[0] as FilterCategoryKey)
-            }
-          }}
-          variant="outline"
-          size="sm"
-          className="flex-wrap"
-        >
-          {categories.map(({ key, label, count }) => (
-            <ToggleGroupItem key={key} value={key} className="gap-1.5">
-              <span>{label}</span>
-              <Badge variant="secondary" className="h-4 min-w-4 px-1 text-[10px]">
-                {count}
-              </Badge>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      )}
+    <div className="flex grow flex-col">
+      {/* Category Filter Toolbar */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:px-8 lg:px-10">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            // Categories
+          </span>
+          {categories.length > 1 && (
+            <ToggleGroup
+              value={[selectedCategory]}
+              onValueChange={(values) => {
+                if (values.length > 0) {
+                  setSelectedCategory(values[0] as FilterCategoryKey)
+                }
+              }}
+              variant="outline"
+              size="sm"
+              className="flex-wrap"
+            >
+              {categories.map(({ key, label, count }) => (
+                <ToggleGroupItem
+                  key={key}
+                  value={key}
+                  className="gap-1.5 rounded-none font-mono text-xs"
+                >
+                  <span>{label}</span>
+                  <Badge
+                    variant="secondary"
+                    className="h-4 min-w-4 rounded-none px-1 font-mono text-[10px]"
+                  >
+                    {count}
+                  </Badge>
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        </div>
+        <span className="shrink-0 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          {String(filteredProjects.length).padStart(2, '0')} Projects
+        </span>
+      </div>
 
-      {/* Projects Grid */}
+      {/* Projects Wireframe Grid */}
       {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px border-b border-border bg-border md:grid-cols-2 lg:grid-cols-3">
           {filteredProjects.map((project) => (
-            <div key={project.title} className="h-full w-full">
+            <div key={project.title} className="h-full w-full bg-background">
               <ProjectCard {...project} />
             </div>
           ))}
         </div>
       ) : (
-        <Empty className="rounded-2xl border border-dashed border-border/60 py-16">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FolderGit2 />
-            </EmptyMedia>
-            <EmptyTitle>暂无该分类下的项目</EmptyTitle>
-            <EmptyDescription className="text-xs">
-              可切换到其他分类查看全部开源作品
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <div className="p-5 sm:p-8 lg:p-10">
+          <Empty className="rounded-none border border-dashed border-border py-16">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <FolderGit2 />
+              </EmptyMedia>
+              <EmptyTitle>暂无该分类下的项目</EmptyTitle>
+              <EmptyDescription className="text-xs">
+                可切换到其他分类查看全部开源作品
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
       )}
     </div>
   )

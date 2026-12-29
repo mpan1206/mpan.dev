@@ -21,11 +21,10 @@ export function useKeyboard({ onOpen, onClose, isOpen }: UseKeyboardProps) {
 
       // Open search on '/' key press (except when writing in text fields)
       if (e.key === '/' && !isOpen) {
-        const target = e.target as HTMLElement
+        const target = e.target
         if (
-          target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable
+          target instanceof HTMLElement &&
+          (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
         ) {
           return
         }

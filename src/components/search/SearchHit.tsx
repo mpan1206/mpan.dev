@@ -19,7 +19,7 @@ export function SearchHit({ hit, isSelected, onClick, onMouseEnter }: SearchHitP
 
   return (
     <div
-      className="group mb-1 block overflow-hidden rounded-md transition-colors outline-none aria-selected:bg-accent"
+      className="search-hit group mb-1 block overflow-hidden rounded-md transition-colors outline-none aria-selected:bg-accent"
       aria-selected={isSelected}
       onMouseEnter={onMouseEnter}
     >

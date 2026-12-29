@@ -88,6 +88,18 @@ describe('OG image cache', () => {
     expect(files.filter((f) => f.startsWith('nested-post-'))).toHaveLength(1)
   })
 
+  it('does not delete cache files of keys with overlapping prefixes', async () => {
+    await setCachedOgImage('post', 'content-v1', Buffer.from('img-post-v1'), tmpDir)
+    await setCachedOgImage('post-extra', 'content-extra', Buffer.from('img-extra'), tmpDir)
+    await setCachedOgImage('post', 'content-v2', Buffer.from('img-post-v2'), tmpDir)
+
+    const postResult = await getCachedOgImage('post', 'content-v2', tmpDir)
+    const extraResult = await getCachedOgImage('post-extra', 'content-extra', tmpDir)
+
+    expect(postResult!.equals(Buffer.from('img-post-v2'))).toBe(true)
+    expect(extraResult!.equals(Buffer.from('img-extra'))).toBe(true)
+  })
+
   it('uses MD5 hash of content as cache key', async () => {
     const key = 'slug'
     const content = 'my content'

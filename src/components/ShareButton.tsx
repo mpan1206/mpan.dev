@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, ChevronDown, Link2 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -20,11 +20,16 @@ interface ShareButtonProps {
 export function ShareButton({ url, title, description, targets }: ShareButtonProps) {
   const [copied, setCopied] = useState(false)
 
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 1800)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
-      window.setTimeout(() => setCopied(false), 1800)
     } catch {
       // Clipboard API unavailable
     }

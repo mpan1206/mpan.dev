@@ -17,19 +17,27 @@ const { className } = Astro.props
 </a>
 
 <script>
+  function readBackUrl(): string | null {
+    try {
+      return sessionStorage.getItem('backUrl')
+    } catch {
+      return null
+    }
+  }
+
   function setupBackButton() {
     const backButton = document.querySelector<HTMLAnchorElement>('#back-button')
     if (backButton && !backButton.dataset.hasListener) {
       backButton.dataset.hasListener = 'true'
 
-      const backUrl = sessionStorage.getItem('backUrl')
+      const backUrl = readBackUrl()
       if (backUrl) {
         backButton.href = backUrl
       }
 
       backButton.addEventListener('click', (e) => {
         // Go back in history if we came from a page within the site to preserve scroll position
-        if (window.history.length > 1 && sessionStorage.getItem('backUrl')) {
+        if (window.history.length > 1 && readBackUrl()) {
           e.preventDefault()
           window.history.back()
         }

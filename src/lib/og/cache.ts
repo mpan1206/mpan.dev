@@ -28,6 +28,10 @@ export async function getCachedOgImage(
   }
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 export async function setCachedOgImage(
   key: string,
   contentToHash: string,
@@ -37,18 +41,19 @@ export async function setCachedOgImage(
   const hash = getHash(contentToHash)
   const cacheFilePath = path.join(cacheDir, `${key}-${hash}.png`)
   const targetDir = path.dirname(cacheFilePath)
-  const filePrefix = `${path.basename(key)}-`
+  const keyBase = path.basename(key)
+  const staleFilePattern = new RegExp(`^${escapeRegExp(keyBase)}-[0-9a-f]{32}\\.png$`)
   const targetFileName = path.basename(cacheFilePath)
 
   try {
     // Ensure cache directory (and any nested slug subdirectories) exists
     await fs.mkdir(targetDir, { recursive: true })
 
-    // Clean up older cache files for this key to prevent cache inflation
+    // Clean up older cache files for this exact key to prevent cache inflation
     try {
       const files = await fs.readdir(targetDir)
       for (const file of files) {
-        if (file.startsWith(filePrefix) && file.endsWith('.png') && file !== targetFileName) {
+        if (staleFilePattern.test(file) && file !== targetFileName) {
           await fs.unlink(path.join(targetDir, file))
         }
       }

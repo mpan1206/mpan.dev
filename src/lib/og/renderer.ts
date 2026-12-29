@@ -8,7 +8,7 @@ const OG_TEMPLATE_VERSION = 'v1'
 
 const OG_IMAGE_HEADERS = {
   'Content-Type': 'image/png',
-  'Cache-Control': 'public, max-age=31536000, immutable',
+  'Cache-Control': 'public, max-age=86400, must-revalidate',
 } as const
 
 export async function renderOG(template: OGTemplate): Promise<Buffer> {

@@ -38,7 +38,7 @@ import { buttonVariants } from '@/components/ui/button'
   window.addEventListener('scroll', update, { passive: true })
 
   document.addEventListener('click', (event) => {
-    if ((event.target as Element).closest('#back-to-top button')) {
+    if (event.target instanceof Element && event.target.closest('#back-to-top button')) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   })

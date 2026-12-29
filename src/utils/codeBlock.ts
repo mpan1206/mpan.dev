@@ -14,8 +14,13 @@ const NAMED_ENTITIES: Record<string, string> = {
  */
 export function decodeHtmlEntities(html: string): string {
   return html.replace(/&(?:#x([0-9a-fA-F]+)|#(\d+)|[a-zA-Z]+);/g, (match, hex, dec) => {
-    if (hex) return String.fromCodePoint(parseInt(hex, 16))
-    if (dec) return String.fromCodePoint(parseInt(dec, 10))
+    if (hex || dec) {
+      const codePoint = hex ? parseInt(hex, 16) : parseInt(dec, 10)
+      if (codePoint >= 0 && codePoint <= 0x10ffff) {
+        return String.fromCodePoint(codePoint)
+      }
+      return match
+    }
     return NAMED_ENTITIES[match] ?? match
   })
 }

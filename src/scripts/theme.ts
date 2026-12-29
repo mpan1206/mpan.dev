@@ -17,8 +17,17 @@ const DARK = 'dark'
 
 let transitioning = false
 
+function getStoredTheme(): string | null {
+  try {
+    const stored = localStorage.getItem(THEME_KEY)
+    return stored === DARK || stored === LIGHT ? stored : null
+  } catch {
+    return null
+  }
+}
+
 function getPreferredTheme(): string {
-  const stored = localStorage.getItem(THEME_KEY)
+  const stored = getStoredTheme()
 
   if (stored) {
     return stored
@@ -55,7 +64,11 @@ function applyTheme(): void {
 }
 
 function persist(): void {
-  localStorage.setItem(THEME_KEY, themeValue)
+  try {
+    localStorage.setItem(THEME_KEY, themeValue)
+  } catch {
+    // Ignore storage errors (e.g. private mode or quota exceeded)
+  }
 }
 
 function getButtonCenter(button: Element) {
@@ -119,27 +132,31 @@ function toggleTheme(button: Element): void {
     applyTheme()
   })
 
-  transition.ready.then(() => {
-    const expand = [`circle(20px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
+  transition.ready
+    .then(() => {
+      const expand = [`circle(20px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
 
-    const shrink = [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(20px at ${x}px ${y}px)`]
+      const shrink = [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(20px at ${x}px ${y}px)`]
 
-    document.documentElement.animate(
-      {
-        clipPath: nextIsDark ? shrink : expand,
-      },
+      document.documentElement.animate(
+        {
+          clipPath: nextIsDark ? shrink : expand,
+        },
 
-      {
-        duration: 500,
+        {
+          duration: 500,
 
-        easing: 'cubic-bezier(0.4,0,0.2,1)',
+          easing: 'cubic-bezier(0.4,0,0.2,1)',
 
-        fill: 'forwards',
+          fill: 'forwards',
 
-        pseudoElement: nextIsDark ? '::view-transition-old(root)' : '::view-transition-new(root)',
-      }
-    )
-  })
+          pseudoElement: nextIsDark ? '::view-transition-old(root)' : '::view-transition-new(root)',
+        }
+      )
+    })
+    .catch(() => {
+      // Transition aborted or skipped; cleanup is handled by transition.finished
+    })
 
   transition.finished
     .then(() => {

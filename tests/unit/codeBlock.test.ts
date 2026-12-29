@@ -11,6 +11,10 @@ describe('decodeHtmlEntities', () => {
   it('decodes decimal and hex numeric entities', () => {
     expect(decodeHtmlEntities('&#123;&#x7D;')).toBe('{}')
   })
+
+  it('leaves out-of-range numeric entities intact instead of throwing', () => {
+    expect(decodeHtmlEntities('&#99999999; &#x110000;')).toBe('&#99999999; &#x110000;')
+  })
 })
 
 describe('extractCodeFromSlotHtml', () => {

@@ -74,9 +74,14 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
                 link.classList.remove('text-foreground', 'font-medium')
                 link.classList.add('text-muted-foreground')
               })
-              const activeLink = document.querySelector<HTMLAnchorElement>(
-                `#toc a[href="#${entry.target.id}"]`
-              )
+              const targetHash = `#${entry.target.id}`
+              const activeLink = Array.from(tocLinks).find((link) => {
+                try {
+                  return decodeURIComponent(link.hash) === targetHash
+                } catch {
+                  return link.hash === targetHash
+                }
+              })
               if (activeLink) {
                 activeLink.classList.remove('text-muted-foreground')
                 activeLink.classList.add('text-foreground', 'font-medium')

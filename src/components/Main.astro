@@ -42,7 +42,11 @@ const backUrl = recordBackUrl ? Astro.url.pathname : undefined
     const mainContent: HTMLElement | null = document.querySelector('#main-content')
     const backUrl = mainContent?.dataset?.backurl
     if (backUrl) {
-      sessionStorage.setItem('backUrl', backUrl)
+      try {
+        sessionStorage.setItem('backUrl', backUrl)
+      } catch {
+        // Ignore storage errors (e.g. private mode or quota exceeded)
+      }
     }
   })
 </script>

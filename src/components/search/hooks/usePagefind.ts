@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 import type { ResolvedPagefindHit } from '@/types'
 
@@ -13,10 +13,14 @@ export function usePagefind(isOpen: boolean) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [pagefind, setPagefind] = useState<any>(null)
   const [isDbLoaded, setIsDbLoaded] = useState(false)
+  const loadAttemptedRef = useRef(false)
+  const isLoadingRef = useRef(false)
 
   // Lazy load the database when the dialog is opened
   useEffect(() => {
-    if (isOpen && !pagefind && !loading && !isDbLoaded) {
+    if (isOpen && !pagefind && !isDbLoaded && !loadAttemptedRef.current && !isLoadingRef.current) {
+      loadAttemptedRef.current = true
+      isLoadingRef.current = true
       const loadPagefind = async () => {
         setLoading(true)
         try {
@@ -29,17 +33,28 @@ export function usePagefind(isOpen: boolean) {
           pf.init()
           setPagefind(pf)
           setIsDbLoaded(true)
-          setLoading(false)
+          setError(null)
         } catch (err) {
-          console.warn('Failed to load Pagefind. Search is disabled in development mode.', err)
-          setError(new Error('开发环境下搜索不可用，请运行 pnpm build && pnpm preview 测试。'))
+          console.warn('Failed to load Pagefind.', err)
+          if (!import.meta.env.DEV) {
+            loadAttemptedRef.current = false
+          }
+          setError(
+            new Error(
+              import.meta.env.DEV
+                ? '开发环境下搜索不可用，请运行 pnpm build && pnpm preview 测试。'
+                : '搜索索引加载失败，请关闭后重新打开重试。'
+            )
+          )
+        } finally {
+          isLoadingRef.current = false
           setLoading(false)
         }
       }
 
       loadPagefind()
     }
-  }, [isOpen, loading, isDbLoaded, pagefind])
+  }, [isOpen, isDbLoaded, pagefind])
 
   // Debounce query
   useEffect(() => {
@@ -78,22 +93,27 @@ export function usePagefind(isOpen: boolean) {
         // Take top 10 results and load their data
         const topHits = res.results.slice(0, 10)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const resolvedHitsData = await Promise.all(topHits.map((h: any) => h.data()))
+        const settledHits = await Promise.allSettled(topHits.map((h: any) => h.data()))
 
         if (!active) return
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const resolvedHits: ResolvedPagefindHit[] = topHits.map((hit: any, i: number) => ({
-          id: hit.id,
-          url: resolvedHitsData[i].url,
-          document: {
-            url: resolvedHitsData[i].url,
-            meta: resolvedHitsData[i].meta,
-            excerpt: resolvedHitsData[i].excerpt,
-            content: resolvedHitsData[i].content,
-          },
-        }))
+        const resolvedHits: ResolvedPagefindHit[] = []
+        settledHits.forEach((result, i) => {
+          if (result.status !== 'fulfilled') return
+          const data = result.value
+          resolvedHits.push({
+            id: topHits[i].id,
+            url: data.url,
+            document: {
+              url: data.url,
+              meta: data.meta,
+              excerpt: data.excerpt,
+              content: data.content,
+            },
+          })
+        })
 
+        setError(null)
         setResults(resolvedHits)
         setActiveIndex(0)
         setLoading(false)
@@ -116,7 +136,10 @@ export function usePagefind(isOpen: boolean) {
     setQuery('')
     setResults([])
     setActiveIndex(0)
-  }, [])
+    if (isDbLoaded) {
+      setError(null)
+    }
+  }, [isDbLoaded])
 
   return {
     query,

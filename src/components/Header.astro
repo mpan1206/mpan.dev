@@ -47,52 +47,57 @@ const localizedNav = nav.map((link) => ({
         </a>
       </div>
 
-      {/* Desktop nav */}
-      <div class="hidden items-center gap-2 md:flex">
-        {localizedNav.map((link) => (
-          <a
-            href={link.href}
-            class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-medium')}
-          >
-            {link.label}
-          </a>
-        ))}
-        {navbarSocials.map((social) => (
-          <a
-            href={social.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={social.linkTitle}
-            aria-label={social.linkTitle}
-            class={buttonVariants({ variant: 'ghost' })}
-          >
-            <SocialIcon name={social.name} className="size-5" />
-          </a>
-        ))}
-        <Search client:idle />
-        <ThemeToggle />
-      </div>
+      <div class="flex items-center gap-2">
+        {/* Desktop nav */}
+        <div class="hidden items-center gap-2 md:flex">
+          {localizedNav.map((link) => (
+            <a
+              href={link.href}
+              class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-medium')}
+            >
+              {link.label}
+            </a>
+          ))}
+          {navbarSocials.map((social) => (
+            <a
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={social.linkTitle}
+              aria-label={social.linkTitle}
+              class={buttonVariants({ variant: 'ghost' })}
+            >
+              <SocialIcon name={social.name} className="size-5" />
+            </a>
+          ))}
+        </div>
 
-      {/* Mobile nav */}
-      <div class="flex items-center gap-2 md:hidden">
         <Search client:idle />
-        <MobileMenu client:media="(max-width: 767px)" navLinks={localizedNav}>
-          <div class="flex items-center justify-center gap-6 pt-4">
-            {navbarSocials.map((social) => (
-              <a
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={social.linkTitle}
-                aria-label={social.linkTitle}
-                class={buttonVariants({ variant: 'ghost' })}
-              >
-                <SocialIcon name={social.name} className="size-5" />
-              </a>
-            ))}
-            <ThemeToggle />
-          </div>
-        </MobileMenu>
+
+        <div class="hidden md:flex">
+          <ThemeToggle />
+        </div>
+
+        {/* Mobile nav */}
+        <div class="flex md:hidden">
+          <MobileMenu client:media="(max-width: 767px)" navLinks={localizedNav}>
+            <div class="flex items-center justify-center gap-6 pt-4">
+              {navbarSocials.map((social) => (
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={social.linkTitle}
+                  aria-label={social.linkTitle}
+                  class={buttonVariants({ variant: 'ghost' })}
+                >
+                  <SocialIcon name={social.name} className="size-5" />
+                </a>
+              ))}
+              <ThemeToggle />
+            </div>
+          </MobileMenu>
+        </div>
       </div>
     </div>
   </div>

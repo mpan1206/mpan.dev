@@ -4,7 +4,7 @@ const config = defineConfig({
   site: {
     meta: {
       title: 'MPan',
-      author: '潘敏',
+      author: 'Min Pan',
       description: '一名普通的前端开发工程师',
       url: 'https://mpan.dev',
       email: 'hi@mpan.dev',

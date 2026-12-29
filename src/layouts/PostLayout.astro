@@ -4,21 +4,18 @@ import Layout from '@/layouts/Layout.astro'
 import Header from '@/components/Header.astro'
 import Main from '@/components/Main.astro'
 import Footer from '@/components/Footer.tsx'
-import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
 import BackButton from '@/components/BackButton.astro'
 import BackToTop from '@/components/BackToTop.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
 import { MobileTableOfContents } from '@/components/MobileTableOfContents'
-import { Calendar, Clock, ChevronLeft, ChevronRight, Link2, Check } from 'lucide-react'
+import { ShareButton } from '@/components/ShareButton'
+import { Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react'
 
-import { SocialIcon } from '@/components/SocialIcon'
 import Callout from '@/components/Callout'
 import MdxPre from '@/components/MdxPre.astro'
 import { getReadingTime } from '@/utils/readingTime'
 import { getPostUrl } from '@/utils/getPostPaths'
 import config from '@/config'
-import { generateShareUrl } from '@/utils/share-url'
 import type { PostLayoutProps } from '@/types'
 
 export interface Props extends PostLayoutProps {}
@@ -70,7 +67,7 @@ const structuredData = {
     {/* Article Hero Band (2-part: title left, cover image right) */}
     <section class="w-full" data-pagefind-body>
       <div class="wrapper">
-        <div class="flex flex-col gap-8 px-5 py-10 sm:px-8 sm:py-12 lg:flex-row lg:items-stretch lg:gap-10 lg:px-10 lg:py-14">
+        <div class="flex flex-col gap-8 px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:flex-row lg:items-stretch lg:gap-14 lg:px-10 lg:pt-16 lg:pb-14">
           <div class="flex min-w-0 flex-1 flex-col justify-between">
             <div>
               <div data-pagefind-ignore class="mb-6">
@@ -78,7 +75,10 @@ const structuredData = {
               </div>
 
               <p class="mb-3 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                // {entry.data.tags?.[0] ?? 'Post'}
+                //{' '}
+                {entry.data.tags && entry.data.tags.length > 0
+                  ? entry.data.tags.join(' · ')
+                  : 'Post'}
               </p>
 
               <h1 class="text-3xl leading-tight font-semibold tracking-tight text-pretty text-foreground md:text-4xl xl:text-[2.75rem]">
@@ -86,13 +86,13 @@ const structuredData = {
               </h1>
             </div>
 
-            <div class="mt-8 flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <div class="mt-8 flex items-center gap-2 font-mono text-xs leading-none tracking-wide text-muted-foreground uppercase">
               <Calendar className="size-3.5" />
               <time datetime={entry.data.publishDate.toISOString()}>{formattedDate}</time>
             </div>
           </div>
 
-          <div class="aspect-[2/1] w-full shrink-0 overflow-hidden border border-border bg-muted lg:w-[420px] xl:w-[560px]">
+          <div class="aspect-[1200/630] w-full shrink-0 overflow-hidden bg-muted lg:w-[440px] xl:w-[580px]">
             <img
               src={coverImage}
               alt={entry.data.title}
@@ -105,67 +105,39 @@ const structuredData = {
         {/* Metadata & Share Bar */}
         <div
           data-pagefind-ignore
-          class="flex flex-col gap-4 border-t border-border px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-10"
+          class="flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-5 sm:px-8 lg:px-10"
         >
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="font-mono text-xs font-medium text-foreground">{site.meta.author}</span>
-            {entry.data.tags && entry.data.tags.length > 0 && (
-              <>
-                <span class="text-border">|</span>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  {entry.data.tags.map((tag) => (
-                    <Badge
-                      variant="secondary"
-                      className="rounded-none border border-border bg-background font-mono text-[11px] font-normal text-muted-foreground"
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+          <a
+            href={config.social.find((s) => s.name === 'github')?.url ?? '/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-3.5 transition-opacity hover:opacity-80"
+          >
+            <img
+              src="https://github.com/mpan1206.png?size=80"
+              alt={site.meta.author}
+              width="40"
+              height="40"
+              loading="lazy"
+              decoding="async"
+              class="size-10 rounded object-cover"
+            />
+            <span class="font-mono text-sm text-foreground">{site.meta.author}</span>
+          </a>
 
-          <div class="flex shrink-0 items-center justify-between gap-4 sm:justify-start lg:justify-end">
+          <div class="flex shrink-0 items-center gap-4">
             <div class="flex items-center gap-1.5 font-mono text-xs tracking-wide text-muted-foreground uppercase">
               <Clock className="size-3.5" />
               <span>{readingTime}</span>
             </div>
 
-            <div class="flex items-center divide-x divide-border border border-border">
-              <button
-                type="button"
-                data-copy-link
-                data-copy-url={new URL(postUrl, site.meta.url).href}
-                aria-label="复制文章链接"
-                class="inline-flex h-6 cursor-pointer items-center gap-1.5 bg-background px-2.5 font-mono text-[11px] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <Link2 className="size-3" data-copy-icon />
-                <Check className="hidden size-3" data-copied-icon />
-                <span data-copy-label>复制链接</span>
-              </button>
-              {share.map((s) => (
-                <a
-                  href={generateShareUrl(
-                    s.name,
-                    new URL(postUrl, site.meta.url).href,
-                    entry.data.title,
-                    entry.data.description
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.linkTitle}
-                  title={s.linkTitle}
-                  class={buttonVariants({
-                    variant: 'ghost',
-                    size: 'icon-xs',
-                    className: 'rounded-none',
-                  })}
-                >
-                  <SocialIcon name={s.name} className="size-3.5" />
-                </a>
-              ))}
-            </div>
+            <ShareButton
+              client:idle
+              url={new URL(postUrl, site.meta.url).href}
+              title={entry.data.title}
+              description={entry.data.description}
+              targets={share}
+            />
           </div>
         </div>
       </div>
@@ -240,34 +212,3 @@ const structuredData = {
   </Main>
   <Footer />
 </Layout>
-
-<script>
-  function setupCopyLink() {
-    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')
-    buttons.forEach((btn) => {
-      if (btn.dataset.bound === 'true') return
-      btn.dataset.bound = 'true'
-      btn.addEventListener('click', async () => {
-        const url = btn.dataset.copyUrl ?? window.location.href
-        const label = btn.querySelector('[data-copy-label]')
-        const copyIcon = btn.querySelector('[data-copy-icon]')
-        const copiedIcon = btn.querySelector('[data-copied-icon]')
-        try {
-          await navigator.clipboard.writeText(url)
-          if (label) label.textContent = '已复制'
-          copyIcon?.classList.add('hidden')
-          copiedIcon?.classList.remove('hidden')
-          window.setTimeout(() => {
-            if (label) label.textContent = '复制链接'
-            copyIcon?.classList.remove('hidden')
-            copiedIcon?.classList.add('hidden')
-          }, 1800)
-        } catch {
-          // Clipboard API unavailable
-        }
-      })
-    })
-  }
-
-  document.addEventListener('astro:page-load', setupCopyLink)
-</script>

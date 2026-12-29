@@ -8,7 +8,7 @@ Personal website & blog: **Astro 7 + React 19 + TypeScript + shadcn/ui + Tailwin
 
 Static site (no SSR adapter). Content-driven: blog posts and project showcases via Astro content collections (MDX).
 
-Author: Miles Pan (mpan1206). Site language: zh-CN. Live at <https://mpan.dev>.
+Author: Min Pan (mpan1206). Site language: zh-CN. Live at <https://mpan.dev>.
 
 ## Stack
 

@@ -31,13 +31,13 @@ const localizedNav = nav.map((link) => ({
               <img
                 src={getAssetPath(site.brand.logo)}
                 alt={site.meta.title}
-                class="h-8 w-auto dark:hidden"
+                class="h-9 w-auto sm:h-10 dark:hidden"
               />
               {site.brand.logoDark && (
                 <img
                   src={getAssetPath(site.brand.logoDark)}
                   alt={site.meta.title}
-                  class="hidden h-8 w-auto dark:block"
+                  class="hidden h-9 w-auto sm:h-10 dark:block"
                 />
               )}
             </>
@@ -52,7 +52,7 @@ const localizedNav = nav.map((link) => ({
         {localizedNav.map((link) => (
           <a
             href={link.href}
-            class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-normal')}
+            class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-medium')}
           >
             {link.label}
           </a>

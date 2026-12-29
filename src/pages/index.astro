@@ -4,6 +4,18 @@ import Header from '@/components/Header.astro'
 import Main from '@/components/Main.astro'
 import Footer from '@/components/Footer.tsx'
 import {
+  ArrowRight,
+  Boxes,
+  Cpu,
+  Globe,
+  Layers,
+  Radio,
+  Sparkles,
+  Workflow,
+  Wrench,
+  Zap,
+} from 'lucide-react'
+import {
   SiReact,
   SiVuedotjs,
   SiAstro,
@@ -31,53 +43,243 @@ import {
   SiShadcnui,
   SiNuxt,
 } from 'react-icons/si'
+
+const skillDomains = [
+  {
+    index: '01',
+    eyebrow: 'Frontend',
+    title: 'React 生态',
+    items: [
+      { name: 'React', href: 'https://react.dev/', Icon: SiReact, color: '#61DAFB' },
+      { name: 'Next.js', href: 'https://nextjs.org/', Icon: SiNextdotjs, color: 'currentColor' },
+      { name: 'Redux', href: 'https://redux-toolkit.js.org/', Icon: SiRedux, color: '#764ABC' },
+      {
+        name: 'TanStack Query',
+        href: 'https://tanstack.com/query/latest',
+        Icon: SiReactquery,
+        color: '#FF4154',
+      },
+      { name: 'Router', href: 'https://reactrouter.com/', Icon: SiReactrouter, color: '#CA4245' },
+      { name: 'Zod', href: 'https://zod.dev/', Icon: SiZod, color: '#3E67B1' },
+      { name: 'Ant Design', href: 'https://ant.design/', Icon: SiAntdesign, color: '#0170FE' },
+      {
+        name: 'shadcn/ui',
+        href: 'https://ui.shadcn.com/',
+        Icon: SiShadcnui,
+        color: 'currentColor',
+      },
+    ],
+  },
+  {
+    index: '02',
+    eyebrow: 'Frontend',
+    title: 'Vue 生态',
+    items: [
+      { name: 'Vue 2/3', href: 'https://vuejs.org/', Icon: SiVuedotjs, color: '#4FC08D' },
+      { name: 'Nuxt', href: 'https://nuxt.com/', Icon: SiNuxt, color: '#00DC82' },
+      { name: 'Pinia', href: 'https://pinia.vuejs.org/', Icon: SiPinia, color: '#EAB308' },
+      { name: 'Vue Router', href: 'https://router.vuejs.org/', Icon: Layers, color: '#4FC08D' },
+    ],
+  },
+  {
+    index: '03',
+    eyebrow: 'Native',
+    title: '鸿蒙原生',
+    items: [
+      {
+        name: 'HarmonyOS',
+        href: 'https://developer.huawei.com/consumer/cn/harmonyos/',
+        Icon: SiHuawei,
+        color: '#FF0000',
+      },
+      {
+        name: 'ArkTS / ArkUI',
+        href: 'https://developer.huawei.com/consumer/cn/harmonyos/',
+        Icon: Cpu,
+        color: '#0EA5E9',
+      },
+      {
+        name: 'NAPI C++',
+        href: 'https://developer.huawei.com/consumer/cn/harmonyos/',
+        Icon: Boxes,
+        color: '#6366F1',
+      },
+    ],
+  },
+  {
+    index: '04',
+    eyebrow: 'Cross-Platform',
+    title: '跨端与大前端',
+    items: [
+      { name: 'Electron', href: 'https://www.electronjs.org/', Icon: SiElectron, color: '#47848F' },
+      { name: 'uni-app', href: 'https://uniapp.dcloud.net.cn/', Icon: Globe, color: '#2B9939' },
+      {
+        name: 'micro-app',
+        href: 'https://github.com/jd-opensource/micro-app',
+        Icon: Layers,
+        color: '#F97316',
+      },
+    ],
+  },
+  {
+    index: '05',
+    eyebrow: 'Realtime',
+    title: '音视频与通信',
+    items: [
+      { name: 'WebRTC', href: 'https://webrtc.org/', Icon: SiWebrtc, color: 'currentColor' },
+      { name: 'mediasoup', href: 'https://mediasoup.org/', Icon: Radio, color: '#10B981' },
+    ],
+  },
+  {
+    index: '06',
+    eyebrow: 'Backend',
+    title: '后端与数据库',
+    items: [
+      { name: 'Node.js', href: 'https://nodejs.org/', Icon: SiNodedotjs, color: '#5FA04E' },
+      { name: 'Go', href: 'https://go.dev/', Icon: SiGo, color: '#00ADD8' },
+      {
+        name: 'PostgreSQL',
+        href: 'https://www.postgresql.org/',
+        Icon: SiPostgresql,
+        color: '#4169E1',
+      },
+      { name: 'MySQL', href: 'https://www.mysql.com/', Icon: SiMysql, color: '#4479A1' },
+      { name: 'Redis', href: 'https://redis.io/', Icon: SiRedis, color: '#DC382D' },
+    ],
+  },
+  {
+    index: '07',
+    eyebrow: 'Infra',
+    title: 'DevOps 运维',
+    items: [
+      { name: 'Docker', href: 'https://www.docker.com/', Icon: SiDocker, color: '#2496ED' },
+      { name: 'Jenkins', href: 'https://www.jenkins.io/', Icon: SiJenkins, color: '#D24939' },
+    ],
+  },
+  {
+    index: '08',
+    eyebrow: 'Exploration',
+    title: 'Web 前沿探索',
+    items: [
+      { name: 'Astro', href: 'https://astro.build/', Icon: SiAstro, color: '#FF5D01' },
+      {
+        name: 'Cloudflare',
+        href: 'https://workers.cloudflare.com/',
+        Icon: SiCloudflare,
+        color: '#F38020',
+      },
+      { name: 'Vite', href: 'https://vite.dev/', Icon: SiVite, color: '#646CFF' },
+      { name: 'Rolldown', href: 'https://rolldown.rs/', Icon: Zap, color: '#F59E0B' },
+      { name: 'Oxc', href: 'https://oxc.rs/', Icon: Wrench, color: '#14B8A6' },
+    ],
+  },
+  {
+    index: '09',
+    eyebrow: 'AI Workflow',
+    title: 'Agentic Coding',
+    items: [
+      {
+        name: 'Claude Code',
+        href: 'https://code.claude.com/docs/en/overview',
+        Icon: SiAnthropic,
+        color: '#D97757',
+      },
+      {
+        name: 'Antigravity',
+        href: 'https://antigravity.google/',
+        Icon: SiGoogle,
+        color: '#4285F4',
+      },
+      { name: 'MCP', href: 'https://modelcontextprotocol.io/', Icon: Workflow, color: '#8B5CF6' },
+      { name: 'Skill / Plugin', href: 'https://mpan.dev', Icon: Sparkles, color: '#EC4899' },
+    ],
+  },
+]
+const experiences = [
+  {
+    period: '2024.01 — 2026.09',
+    role: '鸿蒙开发工程师',
+    company: '中软国际科技服务有限公司',
+    location: '',
+    highlights: [
+      '负责鸿蒙 APP 产品的技术迭代与业务需求开发，独立完成多个核心功能模块的设计与落地',
+      '参与 PPM Online 企业级项目组合管理平台前端开发，基于 React + TypeScript + Umi3 构建多业务模块',
+      '负责 Vue 后台管理系统的业务需求实现与版本维护',
+    ],
+    tags: ['HarmonyOS', 'ArkTS', 'React', 'TypeScript', 'Umi3', 'Vue'],
+  },
+  {
+    period: '2022.07 — 2023.12',
+    role: '前端开发工程师',
+    company: '北京北信源软件股份有限公司西安分公司',
+    location: '西安',
+    highlights: [
+      '基于 MediaSoup 二次封装音视频会议 SDK，支持 1 对 1 通话与最多 100 人的多人视频会议，推动产品从 0 到 1 上线',
+      '独立搭建网页端多人音视频会议项目框架，完成核心功能开发并主导部署上线',
+      '负责微前端技术选型，采用 micro-app 框架将自研 Web 会议系统以微服务方式内嵌至政企/军工类客户内部系统，完成对接',
+      '主导公司 App 产品适配鸿蒙原生版本：原安卓端音视频 SDK（C++编写）通过 Java NAPI 接入，鸿蒙端改为 ArkTS 对接，设计新的互调技术方案完成从安卓到鸿蒙的整体迁移',
+    ],
+    tags: ['MediaSoup', 'WebRTC', 'micro-app', 'HarmonyOS', 'ArkTS', 'C++ NAPI'],
+  },
+]
 ---
 
 <Layout ogType="website">
   <Header />
   <Main flush>
-    {/* Hero Band */}
-    <section class="w-full">
-      <div class="wrapper px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
-        <p class="mb-4 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          // About
-        </p>
-        <h1 class="font-mono text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+    {/* 1. Self-Introduction Hero Band — VoidZero-style centered display */}
+    <section class="w-full bg-background">
+      <div class="wrapper px-5 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16 lg:px-10">
+        <div class="inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1 font-mono text-[11px] tracking-wide text-muted-foreground">
+          <span
+            class="vz-status-dot size-1.5 rounded-full bg-emerald-500"
+            aria-hidden="true"
+          ></span>
+          <span>mpan.dev / building</span>
+        </div>
+
+        <h1 class="vz-shine-text mx-auto mt-6 max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
           Hey，我是潘敏
         </h1>
-        <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          一名普通的前端开发工程师
+
+        <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          一名普通的前端开发工程师，专注于 React / Vue、跨端架构与工程化实践。
         </p>
-        <div class="mt-8 flex flex-wrap gap-3">
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
             href="/posts/"
-            class="inline-flex items-center border border-border bg-primary px-4 py-2 font-mono text-xs font-medium tracking-wide text-primary-foreground uppercase transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="inline-flex items-center gap-1.5 border border-primary bg-primary px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            // 阅读文章
+            阅读文章
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </a>
           <a
             href="/projects/"
-            class="inline-flex items-center border border-border bg-background px-4 py-2 font-mono text-xs font-medium tracking-wide text-foreground uppercase transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            class="inline-flex items-center gap-1.5 border border-border bg-background px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            // 浏览项目
+            浏览项目
           </a>
         </div>
       </div>
     </section>
 
-    {/* Tech Stack 3×3 Wireframe Grid Band */}
-    <section aria-labelledby="tech-stack-heading" class="w-full grow border-t border-border">
+    {/* 2. Skills Visual Logo Grid Band */}
+    <section
+      aria-labelledby="tech-stack-heading"
+      class="w-full grow border-t border-border bg-background"
+    >
       <div class="wrapper wrapper--ticks">
-        <div class="flex items-end justify-between border-b border-border px-5 py-8 sm:px-8 lg:px-10">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
           <div>
-            <p class="mb-2 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // Tech Stack
+            <p class="mb-2 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
+              // Skills
             </p>
             <h2
               id="tech-stack-heading"
               class="text-2xl font-medium tracking-tight text-foreground md:text-3xl"
             >
-              技术栈
+              技能与技术栈
             </h2>
           </div>
           <span class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
@@ -85,462 +287,150 @@ import {
           </span>
         </div>
 
-        <ul class="slide-enter-content grid grid-cols-1 gap-px bg-border text-sm leading-relaxed text-foreground/80 md:grid-cols-2 lg:grid-cols-3">
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 01 Frontend
-            </span>
-            <h3 class="text-base font-semibold text-foreground">React 生态</h3>
-            <p class="leading-relaxed">
-              熟悉{' '}
-              <a
-                href="https://react.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiReact className="self-center text-[#61DAFB]" aria-hidden="true" />
-                React
-              </a>{' '}
-              核心原理（Concurrent 模式、Hooks 范式）及其完整技术栈。在数据流与状态管理上熟悉{' '}
-              <a
-                href="https://zustand-demo.pmnd.rs/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Zustand
-              </a>
-              、
-              <a
-                href="https://redux-toolkit.js.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiRedux className="self-center text-[#764ABC]" aria-hidden="true" />
-                Redux Toolkit
-              </a>{' '}
-              与{' '}
-              <a
-                href="https://tanstack.com/query/latest"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiReactquery className="self-center text-[#FF4154]" aria-hidden="true" />
-                TanStack Query
-              </a>
-              ；熟悉{' '}
-              <a
-                href="https://reactrouter.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiReactrouter className="self-center text-[#CA4245]" aria-hidden="true" />
-                React Router
-              </a>
-              、
-              <a
-                href="https://react-hook-form.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                React Hook Form
-              </a>{' '}
-              结合{' '}
-              <a
-                href="https://zod.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiZod className="self-center text-[#3E67B1]" aria-hidden="true" />
-                Zod
-              </a>{' '}
-              模式，以及{' '}
-              <a
-                href="https://ant.design/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiAntdesign className="self-center text-[#0170FE]" aria-hidden="true" />
-                Ant Design
-              </a>
-              、
-              <a
-                href="https://ui.shadcn.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiShadcnui className="self-center text-foreground" aria-hidden="true" />
-                shadcn/ui
-              </a>{' '}
-              等组件库；全栈与企业级架构熟悉{' '}
-              <a
-                href="https://umijs.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Umi
-              </a>{' '}
-              与{' '}
-              <a
-                href="https://nextjs.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiNextdotjs className="self-center text-foreground" aria-hidden="true" />
-                Next.js
-              </a>{' '}
-              全栈框架（App Router、Server Actions、SSR/SSG 混合渲染）。
-            </p>
-          </li>
+        <ul class="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
+          {skillDomains.map((domain, domainIdx) => (
+            <li
+              class="vz-skill-card flex flex-col gap-5 bg-background p-5 transition-colors hover:bg-muted/25 sm:p-6"
+              style={`--stagger: ${domainIdx};`}
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    // {domain.index} {domain.eyebrow}
+                  </span>
+                  <h3 class="mt-1 text-base font-semibold tracking-tight text-foreground">
+                    {domain.title}
+                  </h3>
+                </div>
+                <span class="rounded-sm border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                  {String(domain.items.length).padStart(2, '0')}
+                </span>
+              </div>
 
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 02 Frontend
-            </span>
-            <h3 class="text-base font-semibold text-foreground">Vue 生态</h3>
-            <p class="leading-relaxed">
-              熟悉{' '}
-              <a
-                href="https://vuejs.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiVuedotjs className="self-center text-[#4FC08D]" aria-hidden="true" />
-                Vue 2 / 3
-              </a>{' '}
-              核心原理（Composition API、响应式系统）及其完整技术栈，包括{' '}
-              <a
-                href="https://router.vuejs.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Vue Router
-              </a>{' '}
-              与{' '}
-              <a
-                href="https://pinia.vuejs.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiPinia className="self-center text-[#FFE15D]" aria-hidden="true" />
-                Pinia
-              </a>{' '}
-              / Vuex 状态管理，结合 Element Plus、Ant Design Vue 及 Vant UI，熟悉 B 端后台管理系统与
-              C 端移动 Web 敏捷落地与架构经验；同时熟悉{' '}
-              <a
-                href="https://nuxt.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiNuxt className="self-center text-[#00DC82]" aria-hidden="true" />
-                Nuxt.js
-              </a>{' '}
-              全栈 / SSR 混合渲染应用开发。
-            </p>
-          </li>
-
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 03 Native
-            </span>
-            <h3 class="text-base font-semibold text-foreground">鸿蒙原生开发</h3>
-            <p class="leading-relaxed">
-              在{' '}
-              <a
-                href="https://developer.huawei.com/consumer/cn/harmonyos/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiHuawei className="self-center text-[#FF0000]" aria-hidden="true" />
-                HarmonyOS
-              </a>{' '}
-              原生应用开发上有着丰富积累，熟悉 ArkTS / ArkUI、声明式 UI 范式及 C++ NAPI 跨层互调。
-            </p>
-          </li>
-
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 04 Cross-Platform
-            </span>
-            <h3 class="text-base font-semibold text-foreground">跨端与大前端</h3>
-            <p class="leading-relaxed">
-              熟悉跨平台与大型前端应用架构开发。涵盖基于{' '}
-              <a
-                href="https://uniapp.dcloud.net.cn/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                uni-app
-              </a>{' '}
-              的多端与小程序应用构建，基于{' '}
-              <a
-                href="https://www.electronjs.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiElectron className="self-center text-[#47848F]" aria-hidden="true" />
-                Electron
-              </a>{' '}
-              的桌面端应用开发（IPC 通信与主/渲染进程架构），以及利用{' '}
-              <a
-                href="https://github.com/jd-opensource/micro-app"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                micro-app
-              </a>{' '}
-              构建企业级微前端架构与沙箱隔离落地。
-            </p>
-          </li>
-
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 05 Realtime
-            </span>
-            <h3 class="text-base font-semibold text-foreground">音视频与通信</h3>
-            <p class="leading-relaxed">
-              熟悉{' '}
-              <a
-                href="https://webrtc.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiWebrtc className="self-center text-foreground" aria-hidden="true" />
-                WebRTC
-              </a>{' '}
-              核心原理（SDP 媒体协商、ICE / STUN / TURN NAT 穿透、信令交互）与{' '}
-              <a
-                href="https://mediasoup.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                mediasoup
-              </a>{' '}
-              SFU 架构，熟悉 P2P 双向通话及多人音视频会议 SDK 的封装与落地。
-            </p>
-          </li>
-
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 06 Backend
-            </span>
-            <h3 class="text-base font-semibold text-foreground">后端与数据库</h3>
-            <p class="leading-relaxed">
-              熟悉全栈后端服务开发。熟悉基于{' '}
-              <a
-                href="https://nodejs.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiNodedotjs className="self-center text-[#5FA04E]" aria-hidden="true" />
-                Node.js
-              </a>{' '}
-              与{' '}
-              <a
-                href="https://go.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiGo className="self-center text-[#00ADD8]" aria-hidden="true" />
-                Go (Gin)
-              </a>{' '}
-              的高并发 RESTful API 架构设计与微服务开发；熟悉{' '}
-              <a
-                href="https://www.postgresql.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiPostgresql className="self-center text-[#4169E1]" aria-hidden="true" />
-                PostgreSQL
-              </a>
-              、
-              <a
-                href="https://www.mysql.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiMysql className="self-center text-[#4479A1]" aria-hidden="true" />
-                MySQL
-              </a>{' '}
-              的关系型数据建模、索引优化与 ORM 映射，以及结合{' '}
-              <a
-                href="https://redis.io/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiRedis className="self-center text-[#DC382D]" aria-hidden="true" />
-                Redis
-              </a>{' '}
-              实现的高性能缓存与分布式协同。
-            </p>
-          </li>
-
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 07 Infra
-            </span>
-            <h3 class="text-base font-semibold text-foreground">DevOps & 自动化运维</h3>
-            <p class="leading-relaxed">
-              熟悉基于{' '}
-              <a
-                href="https://www.docker.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiDocker className="self-center text-[#2496ED]" aria-hidden="true" />
-                Docker
-              </a>{' '}
-              的应用容器化（Dockerfile 优化、多阶段构建与容器编排），以及利用{' '}
-              <a
-                href="https://www.jenkins.io/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiJenkins className="self-center text-[#D24939]" aria-hidden="true" />
-                Jenkins
-              </a>{' '}
-              构建 CI/CD 自动化流水线，实现代码质量检测、镜像推送与自动化部署。
-            </p>
-          </li>
-
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 08 Exploration
-            </span>
-            <h3 class="text-base font-semibold text-foreground">Web 前沿技术探索</h3>
-            <p class="leading-relaxed">
-              热衷于 Web 前沿架构与开源生态演进。深入探索{' '}
-              <a
-                href="https://react.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiReact className="self-center text-[#61DAFB]" aria-hidden="true" />
-                React Server Components (RSC)
-              </a>
-              、
-              <a
-                href="https://astro.build/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiAstro className="self-center text-[#FF5D01]" aria-hidden="true" />
-                Astro Islands
-              </a>{' '}
-              群岛架构与 Edge Computing（如{' '}
-              <a
-                href="https://workers.cloudflare.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiCloudflare className="self-center text-[#F38020]" aria-hidden="true" />
-                Cloudflare Workers
-              </a>
-              ）；关注基于 Rust 驱动的新一代构建工具链（如{' '}
-              <a
-                href="https://vite.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiVite className="self-center text-[#646CFF]" aria-hidden="true" />
-                Vite
-              </a>
-              、
-              <a
-                href="https://rolldown.rs/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Rolldown
-              </a>{' '}
-              与{' '}
-              <a
-                href="https://oxc.rs/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Oxc
-              </a>{' '}
-              等 Rust JavaScript 工具链），以及 TypeScript 原生编译器生态（如 ts-go）。
-            </p>
-          </li>
-
-          <li class="flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-muted/50 sm:p-6">
-            <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // 09 AI Workflow
-            </span>
-            <h3 class="text-base font-semibold text-foreground">Agentic Coding 与工程化</h3>
-            <p class="leading-relaxed">
-              将 AI Agent 作为一等公民纳入软件交付流程，以{' '}
-              <a
-                href="https://code.claude.com/docs/en/overview"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiAnthropic className="self-center text-[#D97757]" aria-hidden="true" />
-                Claude Code
-              </a>
-              、
-              <a
-                href="https://antigravity.google/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <SiGoogle className="self-center text-[#4285F4]" aria-hidden="true" />
-                Antigravity
-              </a>{' '}
-              等智能体为日常结对伙伴，完成跨文件实现、重构、调试与代码审查。关注{' '}
-              <strong class="font-medium text-foreground">Context Engineering</strong>
-              （项目级指令、会话记忆、工具结果回灌与上下文窗口预算），而不仅是单次 Prompt；通过{' '}
-              <a
-                href="https://modelcontextprotocol.io/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                MCP
-              </a>{' '}
-              连接文档、仓库、CI 与外部系统，并以{' '}
-              <strong class="font-medium text-foreground">Skill / Plugin</strong>{' '}
-              将可复用工作流固化为可组合能力，建立「人规划、Agent 执行、测试与审查兜底」的工程闭环。
-            </p>
-          </li>
+              <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {domain.items.map(({ name, href, Icon, color }, itemIdx) => (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={name}
+                    style={`--tile-accent: ${color === 'currentColor' ? 'var(--foreground)' : color}; --float-delay: ${(domainIdx * 2 + itemIdx) % 7};`}
+                    class="vz-logo-tile group flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 py-3.5 text-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <span class="vz-float-idle flex size-8 items-center justify-center">
+                      <Icon
+                        className="vz-logo-tile-icon size-6"
+                        style={color === 'currentColor' ? undefined : { color }}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span class="w-full truncate font-mono text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+                      {name}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </li>
+          ))}
         </ul>
+      </div>
+    </section>
+
+    {/* 3. Work Experience Timeline Band */}
+    <section
+      aria-labelledby="experience-heading"
+      class="w-full border-t border-border bg-background"
+    >
+      <div class="wrapper wrapper--ticks">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+          <div>
+            <p class="mb-2 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
+              // Experience
+            </p>
+            <h2
+              id="experience-heading"
+              class="text-2xl font-medium tracking-tight text-foreground md:text-3xl"
+            >
+              工作经历
+            </h2>
+          </div>
+          <span class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            {String(experiences.length).padStart(2, '0')} Roles
+          </span>
+        </div>
+
+        <div class="px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+          <ol class="relative border-l border-border pl-7 sm:pl-9">
+            {experiences.map((exp, idx) => {
+              const isCurrent = exp.period.includes('至今')
+              return (
+                <li
+                  class="vz-skill-card group relative pb-10 last:pb-0"
+                  style={`--stagger: ${idx};`}
+                >
+                  {/* Timeline node */}
+                  <span
+                    class:list={[
+                      'absolute top-1.5 flex size-3.5 items-center justify-center rounded-full bg-background ring-4 ring-background',
+                      '-left-[35px] sm:-left-[43px]',
+                      isCurrent
+                        ? 'border border-emerald-500/50'
+                        : 'border-2 border-border transition-colors group-hover:border-foreground/60',
+                    ]}
+                    aria-hidden="true"
+                  >
+                    {isCurrent && <span class="vz-status-dot size-2 rounded-full bg-emerald-500" />}
+                  </span>
+
+                  {/* Date & location header */}
+                  <div class="mb-3 flex flex-wrap items-center gap-2.5">
+                    <span class="inline-flex items-center rounded-sm border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs font-medium text-foreground tabular-nums">
+                      {exp.period}
+                    </span>
+                    {isCurrent && (
+                      <span class="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 uppercase dark:text-emerald-400">
+                        Current
+                      </span>
+                    )}
+                    {exp.location && (
+                      <span class="font-mono text-xs text-muted-foreground">{exp.location}</span>
+                    )}
+                  </div>
+
+                  {/* Role card */}
+                  <div class="rounded-lg border border-border bg-background p-5 transition-colors group-hover:border-foreground/25 group-hover:bg-muted/25 sm:p-6">
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 class="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                        {exp.role}
+                      </h3>
+                      <span class="font-mono text-xs text-muted-foreground">@ {exp.company}</span>
+                    </div>
+
+                    <ul class="mt-4 flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
+                      {exp.highlights.map((item) => (
+                        <li class="flex items-start gap-2.5">
+                          <span
+                            class="mt-2 size-1 shrink-0 rounded-full bg-foreground/50"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div class="mt-4 flex flex-wrap gap-1.5">
+                      {exp.tags.map((tag) => (
+                        <span class="rounded-sm border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   </Main>

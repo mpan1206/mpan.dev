@@ -97,6 +97,12 @@ const socialImageURL = ogImage ? new URL(ogImage, site.meta.url).href : undefine
     <ClientRouter />
   </head>
   <body class="flex min-h-svh flex-col bg-background font-sans text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
+    <a
+      href="#main-content"
+      class="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-[100] focus-visible:rounded-md focus-visible:bg-primary focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-medium focus-visible:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      跳转到主内容
+    </a>
     <slot />
     <script>
       import '@/scripts/theme'

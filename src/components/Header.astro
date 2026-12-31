@@ -11,6 +11,7 @@ import config from '@/config'
 const { site, nav, social } = config
 
 const navbarSocials = social.filter((s) => s.placements.includes('navbar'))
+const currentPath = Astro.url.pathname
 ---
 
 <header class="sticky top-0 z-50 w-full border-b border-border bg-background">
@@ -45,14 +46,20 @@ const navbarSocials = social.filter((s) => s.placements.includes('navbar'))
       <div class="flex items-center gap-2">
         {/* Desktop nav */}
         <div class="hidden items-center gap-2 md:flex">
-          {nav.map((link) => (
-            <a
-              href={link.href}
-              class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-medium')}
-            >
-              {link.label}
-            </a>
-          ))}
+          <nav aria-label="主导航" class="flex items-center gap-2">
+            {nav.map((link) => {
+              const isCurrent = currentPath.startsWith(link.href)
+              return (
+                <a
+                  href={link.href}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-medium')}
+                >
+                  {link.label}
+                </a>
+              )
+            })}
+          </nav>
           {navbarSocials.map((social) => (
             <a
               href={social.url}

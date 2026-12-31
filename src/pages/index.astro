@@ -18,7 +18,10 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
     {/* 1. Self-Introduction Hero Band */}
     <section class="w-full bg-background">
       <div class="wrapper px-5 pt-8 pb-7 text-center sm:px-8 sm:pt-10 sm:pb-9 lg:px-10">
-        <h1 class="vz-shine-text mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+        <h1
+          lang="en"
+          class="vz-shine-text mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl"
+        >
           Hey! I’m {config.site.meta.author}
         </h1>
 
@@ -73,8 +76,11 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
       <div class="wrapper wrapper--ticks">
         <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
           <div>
-            <p class="mb-2 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
-              // Skills
+            <p
+              lang="en"
+              class="mb-2 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase"
+            >
+              <span aria-hidden="true">//</span> Skills
             </p>
             <h2
               id="tech-stack-heading"
@@ -83,7 +89,7 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
               技术领域
             </h2>
           </div>
-          <span class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <span lang="en" class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
             {String(skillDomains.length).padStart(2, '0')} Domains
           </span>
         </div>
@@ -133,8 +139,11 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
       <div class="wrapper wrapper--ticks">
         <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
           <div>
-            <p class="mb-2 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
-              // Work Experience
+            <p
+              lang="en"
+              class="mb-2 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase"
+            >
+              <span aria-hidden="true">//</span> Work Experience
             </p>
             <h2
               id="experience-heading"
@@ -143,7 +152,7 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
               曾经待过
             </h2>
           </div>
-          <span class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <span lang="en" class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
             {String(experiences.length).padStart(2, '0')} Roles
           </span>
         </div>
@@ -177,7 +186,10 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
                       {exp.period}
                     </span>
                     {isCurrent && (
-                      <span class="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 uppercase dark:text-emerald-400">
+                      <span
+                        lang="en"
+                        class="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 uppercase dark:text-emerald-400"
+                      >
                         Current
                       </span>
                     )}

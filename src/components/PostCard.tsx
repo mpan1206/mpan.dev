@@ -17,7 +17,7 @@ const PostCard: React.FC<PostCardProps> = ({
       <a
         href={href}
         data-testid="post-card"
-        className="group flex flex-col gap-5 p-5 transition-colors hover:bg-muted/60 sm:p-8 md:flex-row md:items-center md:gap-8"
+        className="group flex flex-col gap-5 p-5 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8 md:flex-row md:items-center md:gap-8"
       >
         {image && (
           <div className="aspect-[2/1] w-full shrink-0 overflow-hidden border border-border bg-muted md:w-[320px]">
@@ -49,7 +49,7 @@ const PostCard: React.FC<PostCardProps> = ({
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  className="border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground"
                 >
                   {tag}
                 </span>
@@ -58,9 +58,9 @@ const PostCard: React.FC<PostCardProps> = ({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground uppercase md:w-28 md:flex-col md:items-end md:gap-1.5 md:text-right">
+        <div className="flex shrink-0 items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground uppercase tabular-nums md:w-28 md:flex-col md:items-end md:gap-1.5 md:text-right">
           <time dateTime={date.toISOString()}>{formatMonoDate(date)}</time>
-          {readingTime && <span className="text-muted-foreground/80">{readingTime}</span>}
+          {readingTime && <span>{readingTime}</span>}
         </div>
       </a>
     </article>

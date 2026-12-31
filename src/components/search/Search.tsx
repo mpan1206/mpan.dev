@@ -10,7 +10,11 @@ import { SearchLoading } from './SearchLoading'
 import { SearchEmpty } from './SearchEmpty'
 import { SearchFooter } from './SearchFooter'
 
-export function Search() {
+interface SearchProps {
+  hideTrigger?: boolean
+}
+
+export function Search({ hideTrigger = false }: SearchProps) {
   const [isOpen, setIsOpen] = useState(false)
   const isMobile = useMobile()
 
@@ -22,6 +26,13 @@ export function Search() {
 
   // Bind Cmd+K / Ctrl+K / Slash key down events
   useKeyboard({ onOpen, onClose, isOpen })
+
+  // Allow page-level search triggers (e.g. Posts archive toolbar) to open the dialog
+  useEffect(() => {
+    const handleOpenEvent = () => setIsOpen(true)
+    window.addEventListener('mpan:open-search', handleOpenEvent)
+    return () => window.removeEventListener('mpan:open-search', handleOpenEvent)
+  }, [])
 
   // Reset search state on modal close
   useEffect(() => {
@@ -62,7 +73,7 @@ export function Search() {
 
   return (
     <>
-      <SearchTrigger onClick={onOpen} />
+      {!hideTrigger && <SearchTrigger onClick={onOpen} />}
       <SearchDialog isOpen={isOpen} onClose={onClose} onKeyDown={handleKeyDown}>
         <SearchInput
           value={query}

@@ -5,3 +5,10 @@
 export function getPostUrl(id: string): string {
   return `/posts/${id}/`
 }
+
+/**
+ * Returns the cover image URL for a post, falling back to its generated OG image.
+ */
+export function getPostCoverImage(id: string, image?: string): string {
+  return image ?? getPostUrl(id).replace(/\/$/, '.png')
+}

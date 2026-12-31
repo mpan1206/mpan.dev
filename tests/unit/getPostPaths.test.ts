@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getPostUrl } from '@/utils/getPostPaths'
+import { getPostCoverImage, getPostUrl } from '@/utils/getPostPaths'
 
 describe('getPostUrl', () => {
   it('wraps a simple slug with /posts/ prefix and trailing slash', () => {
@@ -30,5 +30,19 @@ describe('getPostUrl', () => {
   it('always has a trailing slash', () => {
     const result = getPostUrl('any-slug')
     expect(result.endsWith('/')).toBe(true)
+  })
+})
+
+describe('getPostCoverImage', () => {
+  it('returns the explicit image when provided', () => {
+    expect(getPostCoverImage('hello-world', '/images/cover.png')).toBe('/images/cover.png')
+  })
+
+  it('falls back to the generated OG image path when image is omitted', () => {
+    expect(getPostCoverImage('hello-world')).toBe('/posts/hello-world.png')
+  })
+
+  it('handles nested post ids for the fallback image', () => {
+    expect(getPostCoverImage('2026/hello-world')).toBe('/posts/2026/hello-world.png')
   })
 })

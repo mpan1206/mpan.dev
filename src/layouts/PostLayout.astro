@@ -13,8 +13,9 @@ import { Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import Callout from '@/components/Callout'
 import MdxPre from '@/components/MdxPre.astro'
+import { formatMonoDate } from '@/utils/formatDate'
 import { getReadingTime } from '@/utils/readingTime'
-import { getPostUrl } from '@/utils/getPostPaths'
+import { getPostCoverImage, getPostUrl } from '@/utils/getPostPaths'
 import config from '@/config'
 import type { PostLayoutProps } from '@/types'
 
@@ -31,11 +32,9 @@ const githubAvatarUrl = githubUrl ? `${githubUrl.replace(/\/$/, '')}.png?size=80
 const postUrl = getPostUrl(entry.id)
 const prevUrl = prevEntry ? getPostUrl(prevEntry.id) : null
 const nextUrl = nextEntry ? getPostUrl(nextEntry.id) : null
-const coverImage = entry.data.image ?? postUrl.replace(/\/$/, '.png')
-const ogImage = entry.data.image
-  ? new URL(entry.data.image, Astro.url).href
-  : new URL(postUrl.replace(/\/$/, '.png'), Astro.url).href
-const formattedDate = `${entry.data.publishDate.getFullYear()}-${String(entry.data.publishDate.getMonth() + 1).padStart(2, '0')}-${String(entry.data.publishDate.getDate()).padStart(2, '0')}`
+const coverImage = getPostCoverImage(entry.id, entry.data.image)
+const ogImage = new URL(coverImage, Astro.url).href
+const formattedDate = formatMonoDate(entry.data.publishDate)
 
 const structuredData = {
   '@context': 'https://schema.org',

@@ -69,7 +69,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   )
 
   return (
-    <article className="group flex h-full flex-col bg-background p-5 transition-colors hover:bg-muted/60 sm:p-6">
+    <article className="group flex h-full flex-col border border-border bg-background p-5 transition-colors hover:border-foreground/25 hover:bg-muted/60 sm:p-6">
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
           // {category ? CATEGORY_LABELS[category] || category : 'Project'}

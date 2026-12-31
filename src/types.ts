@@ -114,6 +114,7 @@ export interface PostCardProps {
   title: string
   description: string
   date: Date
+  formattedDate?: string
   href: string
   image?: string
   tags?: string[]

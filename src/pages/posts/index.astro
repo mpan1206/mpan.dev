@@ -4,7 +4,7 @@ import Header from '@/components/Header.astro'
 import Main from '@/components/Main.astro'
 import Footer from '@/components/Footer.tsx'
 import { getCollection } from 'astro:content'
-import { getPostCoverImage, getPostUrl } from '@/utils/getPostPaths'
+import { getPostUrl } from '@/utils/getPostPaths'
 import { formatMonoDate } from '@/utils/formatDate'
 import { getReadingTime } from '@/utils/readingTime'
 import PostArchive, { type ArchivePostItem } from '@/components/PostArchive.tsx'
@@ -20,10 +20,9 @@ const archivePosts: ArchivePostItem[] = sortedPosts.map((post) => ({
   title: post.data.title,
   description: post.data.description,
   href: getPostUrl(post.id),
-  image: getPostCoverImage(post.id, post.data.image),
+  image: post.data.image,
   publishDate: post.data.publishDate.toISOString(),
   formattedDate: formatMonoDate(post.data.publishDate),
-  year: post.data.publishDate.getFullYear(),
   tags: post.data.tags ?? [],
   readingTime: getReadingTime(post.body ?? ''),
 }))
@@ -32,30 +31,6 @@ const archivePosts: ArchivePostItem[] = sortedPosts.map((post) => ({
 <Layout title="文章" ogType="website">
   <Header />
   <Main flush>
-    {/* Page Header Band */}
-    <section class="w-full">
-      <div class="wrapper flex flex-wrap items-end justify-between gap-4 px-5 py-7 sm:px-8 sm:py-8 lg:px-10">
-        <div>
-          <p class="mb-2 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            // Blog
-          </p>
-          <h1 class="mb-2 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-            文章
-          </h1>
-          <p class="max-w-2xl text-base text-muted-foreground">
-            关于设计与工程的思考、教程和见解。
-          </p>
-        </div>
-        <span
-          lang="en"
-          class="font-mono text-xs tracking-wide text-muted-foreground uppercase tabular-nums"
-        >
-          {String(archivePosts.length).padStart(2, '0')}{' '}
-          {archivePosts.length === 1 ? 'Article' : 'Articles'}
-        </span>
-      </div>
-    </section>
-
     <PostArchive client:load posts={archivePosts} />
     <Search client:idle hideTrigger />
   </Main>

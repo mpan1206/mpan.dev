@@ -1,10 +1,16 @@
 import { useMemo, useState } from 'react'
-import { FileText, SearchIcon, X } from 'lucide-react'
+import { ChevronDown, FileText, SearchIcon } from 'lucide-react'
 import PostCard from '@/components/PostCard'
-import { Badge } from '@/components/ui/badge'
+import { PostFeaturedCover } from '@/components/PostFeaturedCover'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export interface ArchivePostItem {
   id: string
@@ -14,7 +20,6 @@ export interface ArchivePostItem {
   image?: string
   publishDate: string
   formattedDate: string
-  year: number
   tags: string[]
   readingTime: string
 }
@@ -24,7 +29,7 @@ interface PostArchiveProps {
 }
 
 const ARCHIVE_GROUPS = [
-  { key: 'all', label: '全部', match: () => true },
+  { key: 'all', label: '全部分类', match: () => true },
   {
     key: 'engineering',
     label: '测试与工程化',
@@ -57,11 +62,8 @@ type ArchiveFilterKey = (typeof ARCHIVE_GROUPS)[number]['key']
 
 export default function PostArchive({ posts }: PostArchiveProps) {
   const [selectedGroup, setSelectedGroup] = useState<ArchiveFilterKey>('all')
-  const [query, setQuery] = useState('')
 
-  const normalizedQuery = query.trim().toLowerCase()
-
-  const filterTabs = useMemo(
+  const filterOptions = useMemo(
     () =>
       ARCHIVE_GROUPS.map((group) => ({
         ...group,
@@ -70,183 +72,221 @@ export default function PostArchive({ posts }: PostArchiveProps) {
     [posts]
   )
 
-  const filteredPosts = useMemo(() => {
-    const active = ARCHIVE_GROUPS.find((g) => g.key === selectedGroup) ?? ARCHIVE_GROUPS[0]
-    return posts.filter((post) => {
-      if (!active.match(post.tags)) return false
-      if (!normalizedQuery) return true
-      const haystack = `${post.title} ${post.description} ${post.tags.join(' ')}`.toLowerCase()
-      return haystack.includes(normalizedQuery)
-    })
-  }, [posts, selectedGroup, normalizedQuery])
+  const activeGroup = useMemo(
+    () => filterOptions.find((g) => g.key === selectedGroup) ?? filterOptions[0],
+    [filterOptions, selectedGroup]
+  )
 
-  const yearGroups = useMemo(() => {
-    const map = new Map<number, ArchivePostItem[]>()
-    filteredPosts.forEach((post) => {
-      const list = map.get(post.year) ?? []
-      list.push(post)
-      map.set(post.year, list)
-    })
-    return Array.from(map.entries()).sort((a, b) => b[0] - a[0])
-  }, [filteredPosts])
+  const filteredPosts = useMemo(
+    () => posts.filter((post) => activeGroup.match(post.tags)),
+    [posts, activeGroup]
+  )
+
+  const [featuredPost, ...gridPosts] = filteredPosts
 
   const handleOpenGlobalSearch = () => {
     window.dispatchEvent(new CustomEvent('mpan:open-search'))
   }
 
-  const handleReset = () => {
-    setSelectedGroup('all')
-    setQuery('')
-  }
-
   return (
     <div className="flex grow flex-col">
-      {/* Filter & Inline Search Toolbar */}
-      <section aria-label="归档筛选与搜索" className="w-full border-t border-border bg-background">
-        <div className="wrapper wrapper--ticks">
-          <div className="flex flex-col justify-between gap-4 px-5 py-5 sm:px-8 lg:flex-row lg:items-center lg:px-10">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                // Filter
-              </span>
-              <ToggleGroup
-                value={[selectedGroup]}
-                onValueChange={(values) => {
-                  if (values.length > 0) {
-                    setSelectedGroup(values[0] as ArchiveFilterKey)
-                  }
-                }}
-                variant="outline"
-                size="sm"
-                className="flex-wrap"
-                aria-label="文章分类筛选"
+      {/* Intro Header Band with Category Dropdown & Search Trigger */}
+      <section className="w-full bg-background">
+        <div className="wrapper px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+            <div>
+              <p
+                lang="en"
+                className="mb-2.5 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase tabular-nums"
               >
-                {filterTabs.map(({ key, label, count }) => (
-                  <ToggleGroupItem
-                    key={key}
-                    value={key}
-                    className="gap-1.5 rounded-none font-mono text-xs focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    <span>{label}</span>
-                    <Badge
-                      variant="secondary"
-                      className="h-4 min-w-4 rounded-none px-1 font-mono text-xs tabular-nums"
-                    >
-                      {count}
-                    </Badge>
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
+                // Writing · {String(filteredPosts.length).padStart(2, '0')}{' '}
+                {filteredPosts.length === 1 ? 'Article' : 'Articles'}
+              </p>
+              <h1 className="mb-3 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+                文章
+              </h1>
+              <p className="max-w-2xl text-base text-muted-foreground">
+                关于设计与工程的思考、教程和见解。
+              </p>
             </div>
 
-            <div className="flex w-full items-center gap-2 lg:w-auto">
-              <div className="relative flex min-w-0 flex-1 items-center lg:w-72">
-                <SearchIcon
-                  className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="搜索标题、简介或标签…"
-                  aria-label="搜索文章"
-                  className="h-8 w-full rounded-none border border-border bg-background pr-8 pl-8 font-mono text-xs text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    aria-label="清空搜索词"
-                    className="absolute right-2 inline-flex size-5 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            <div className="flex shrink-0 items-center gap-2.5">
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label="筛选文章分类"
+                  className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-none border border-border bg-background px-3.5 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span>{activeGroup.label}</span>
+                  <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-auto min-w-48 rounded-none border border-border bg-popover p-1 shadow-none ring-0"
+                >
+                  <DropdownMenuRadioGroup
+                    value={selectedGroup}
+                    onValueChange={(value) => setSelectedGroup(value as ArchiveFilterKey)}
                   >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
+                    {filterOptions.map(({ key, label, count }) => (
+                      <DropdownMenuRadioItem
+                        key={key}
+                        value={key}
+                        closeOnClick
+                        className="cursor-pointer justify-between gap-4 rounded-none py-2 pl-2.5 font-mono text-xs text-muted-foreground data-[checked]:text-foreground"
+                      >
+                        <span>{label}</span>
+                        <span className="tabular-nums">{String(count).padStart(2, '0')}</span>
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <button
                 type="button"
                 onClick={handleOpenGlobalSearch}
-                title="打开全站全文搜索 (⌘K)"
                 aria-label="打开全站全文搜索"
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-none border border-border bg-muted/40 px-2.5 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-none border border-border bg-background px-3.5 font-mono text-xs text-muted-foreground transition-colors outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span>全文</span>
-                <kbd className="font-mono text-xs text-muted-foreground">⌘K</kbd>
+                <SearchIcon className="size-3.5" aria-hidden="true" />
+                <span>搜索</span>
+                <kbd className="border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs text-foreground">
+                  ⌘K
+                </kbd>
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Year-grouped Post Cards (left cover + right description) */}
-      <section
-        aria-labelledby="archive-heading"
-        className="w-full grow border-t border-border bg-background"
-      >
-        <div className="wrapper wrapper--ticks flex h-full flex-col">
-          <h2 id="archive-heading" className="sr-only">
-            全部文章
-          </h2>
+      {featuredPost ? (
+        <>
+          {/* Asymmetric Featured Hero */}
+          <section
+            aria-labelledby="featured-posts-heading"
+            className="w-full border-t border-border bg-background"
+          >
+            <div className="wrapper wrapper--ticks">
+              <h2 id="featured-posts-heading" className="sr-only">
+                精选文章
+              </h2>
+              <article className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+                <a
+                  href={featuredPost.href}
+                  data-testid="post-card"
+                  className="group flex h-full flex-col p-5 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8 lg:p-10"
+                >
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground tabular-nums">
+                      <span className="font-medium text-foreground uppercase">// Featured</span>
+                      <span aria-hidden="true">·</span>
+                      <time dateTime={featuredPost.publishDate}>{featuredPost.formattedDate}</time>
+                      <span aria-hidden="true">·</span>
+                      <span>{featuredPost.readingTime}</span>
+                    </div>
+                    {featuredPost.tags[0] && (
+                      <span className="border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                        {featuredPost.tags[0]}
+                      </span>
+                    )}
+                  </div>
 
-          {yearGroups.length > 0 ? (
-            yearGroups.map(([year, items], groupIdx) => (
-              <div
-                key={year}
-                className={groupIdx < yearGroups.length - 1 ? 'border-b border-border' : undefined}
-              >
-                <div className="border-b border-border bg-muted/30 px-5 py-2.5 sm:px-8 lg:px-10">
-                  <h3 className="font-mono text-xs font-semibold tracking-widest text-foreground uppercase tabular-nums">
-                    {year} · {String(items.length).padStart(2, '0')}{' '}
-                    {items.length === 1 ? 'Article' : 'Articles'}
+                  <h3 className="mb-4 text-2xl leading-snug font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary lg:text-[1.75rem]">
+                    {featuredPost.title}
                   </h3>
-                </div>
 
-                <div className="flex flex-col divide-y divide-border">
-                  {items.map((post) => (
-                    <PostCard
-                      key={post.id}
-                      title={post.title}
-                      description={post.description}
-                      date={new Date(post.publishDate)}
-                      href={post.href}
-                      image={post.image}
-                      tags={post.tags}
-                      readingTime={post.readingTime}
-                    />
-                  ))}
+                  <p className="flex-1 text-sm leading-relaxed text-muted-foreground lg:text-base">
+                    {featuredPost.description}
+                  </p>
+
+                  <div className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-foreground">
+                    <span>阅读全文</span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  </div>
+                </a>
+
+                <a
+                  href={featuredPost.href}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  className="group flex items-center justify-center border-t border-border bg-muted/20 p-5 outline-none sm:p-6 lg:border-t-0 lg:border-l lg:p-8"
+                >
+                  <PostFeaturedCover
+                    id={featuredPost.id}
+                    title={featuredPost.title}
+                    image={featuredPost.image}
+                    tags={featuredPost.tags}
+                    readingTime={featuredPost.readingTime}
+                    formattedDate={featuredPost.formattedDate}
+                  />
+                </a>
+              </article>
+            </div>
+          </section>
+
+          {/* 2-Column Text-Only Editorial Grid */}
+          {gridPosts.length > 0 && (
+            <section
+              aria-labelledby="archive-heading"
+              className="w-full grow border-t border-border bg-background"
+            >
+              <div className="wrapper wrapper--ticks flex h-full flex-col">
+                <h2 id="archive-heading" className="sr-only">
+                  全部文章
+                </h2>
+                <div className="grid grid-cols-1 gap-px border-b border-border bg-border md:grid-cols-2">
+                  {gridPosts.map((post, index) => {
+                    const isOddLast = gridPosts.length % 2 === 1 && index === gridPosts.length - 1
+                    return (
+                      <div key={post.id} className={isOddLast ? 'md:col-span-2' : undefined}>
+                        <PostCard
+                          title={post.title}
+                          description={post.description}
+                          date={new Date(post.publishDate)}
+                          formattedDate={post.formattedDate}
+                          href={post.href}
+                          tags={post.tags}
+                          readingTime={post.readingTime}
+                        />
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="p-5 sm:p-8 lg:p-10">
-              <Empty className="rounded-none border border-dashed border-border py-16">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <FileText />
-                  </EmptyMedia>
-                  <EmptyTitle>暂无匹配文章</EmptyTitle>
-                  <EmptyDescription className="text-xs">
-                    {normalizedQuery
-                      ? `未找到包含「${query.trim()}」的文章，可尝试清空关键词或切换分类。`
-                      : '当前筛选条件下没有找到文章，请重置筛选或使用全站搜索。'}
-                  </EmptyDescription>
-                </EmptyHeader>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleReset}
-                  className="mt-4 rounded-none font-mono text-xs"
-                >
-                  重置筛选条件
-                </Button>
-              </Empty>
-            </div>
+            </section>
           )}
-        </div>
-      </section>
+        </>
+      ) : (
+        <section className="w-full grow border-t border-border bg-background">
+          <div className="wrapper wrapper--ticks p-5 sm:p-8 lg:p-10">
+            <Empty className="rounded-none border border-dashed border-border py-16">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <FileText />
+                </EmptyMedia>
+                <EmptyTitle>暂无匹配文章</EmptyTitle>
+                <EmptyDescription className="text-xs">
+                  当前分类下没有找到文章，请重置筛选或使用全站搜索。
+                </EmptyDescription>
+              </EmptyHeader>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedGroup('all')}
+                className="mt-4 rounded-none font-mono text-xs"
+              >
+                查看全部分类
+              </Button>
+            </Empty>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

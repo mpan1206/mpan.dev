@@ -170,60 +170,62 @@ export default function PostArchive({ posts }: PostArchiveProps) {
               <h2 id="featured-posts-heading" className="sr-only">
                 精选文章
               </h2>
-              <article className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+              <article>
                 <a
                   href={featuredPost.href}
                   data-testid="post-card"
-                  className="group flex h-full flex-col p-5 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8 lg:p-10"
+                  className="group grid grid-cols-1 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
                 >
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground tabular-nums">
-                      <span className="font-medium text-foreground uppercase">// Featured</span>
-                      <span aria-hidden="true">·</span>
-                      <time dateTime={featuredPost.publishDate}>{featuredPost.formattedDate}</time>
-                      <span aria-hidden="true">·</span>
-                      <span>{featuredPost.readingTime}</span>
+                  <div className="flex h-full flex-col p-5 sm:p-8 lg:p-10">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground tabular-nums">
+                        <span className="font-medium text-foreground uppercase">// Featured</span>
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={featuredPost.publishDate}>
+                          {featuredPost.formattedDate}
+                        </time>
+                        <span aria-hidden="true">·</span>
+                        <span>{featuredPost.readingTime}</span>
+                      </div>
+                      {featuredPost.tags[0] && (
+                        <span className="border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                          {featuredPost.tags[0]}
+                        </span>
+                      )}
                     </div>
-                    {featuredPost.tags[0] && (
-                      <span className="border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                        {featuredPost.tags[0]}
+
+                    <h3 className="mb-4 text-2xl leading-snug font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary lg:text-[1.75rem]">
+                      {featuredPost.title}
+                    </h3>
+
+                    <p className="flex-1 text-sm leading-relaxed text-muted-foreground lg:text-base">
+                      {featuredPost.description}
+                    </p>
+
+                    <div className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-foreground">
+                      <span>阅读全文</span>
+                      <span
+                        aria-hidden="true"
+                        className="transition-transform group-hover:translate-x-0.5"
+                      >
+                        →
                       </span>
-                    )}
+                    </div>
                   </div>
 
-                  <h3 className="mb-4 text-2xl leading-snug font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary lg:text-[1.75rem]">
-                    {featuredPost.title}
-                  </h3>
-
-                  <p className="flex-1 text-sm leading-relaxed text-muted-foreground lg:text-base">
-                    {featuredPost.description}
-                  </p>
-
-                  <div className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-foreground">
-                    <span>阅读全文</span>
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform group-hover:translate-x-0.5"
-                    >
-                      →
-                    </span>
+                  <div
+                    aria-hidden="true"
+                    className="flex items-center justify-center p-5 sm:p-6 lg:p-8"
+                  >
+                    <PostFeaturedCover
+                      id={featuredPost.id}
+                      title={featuredPost.title}
+                      image={featuredPost.image}
+                      tags={featuredPost.tags}
+                      readingTime={featuredPost.readingTime}
+                      formattedDate={featuredPost.formattedDate}
+                    />
                   </div>
-                </a>
-
-                <a
-                  href={featuredPost.href}
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  className="group flex items-center justify-center border-t border-border bg-muted/20 p-5 outline-none sm:p-6 lg:border-t-0 lg:border-l lg:p-8"
-                >
-                  <PostFeaturedCover
-                    id={featuredPost.id}
-                    title={featuredPost.title}
-                    image={featuredPost.image}
-                    tags={featuredPost.tags}
-                    readingTime={featuredPost.readingTime}
-                    formattedDate={featuredPost.formattedDate}
-                  />
                 </a>
               </article>
             </div>

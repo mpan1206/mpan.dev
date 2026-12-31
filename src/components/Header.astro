@@ -27,12 +27,16 @@ const currentPath = Astro.url.pathname
               <img
                 src={getAssetPath(site.brand.logo)}
                 alt={site.meta.title}
+                width="512"
+                height="512"
                 class="h-9 w-auto sm:h-10 dark:hidden"
               />
               {site.brand.logoDark && (
                 <img
                   src={getAssetPath(site.brand.logoDark)}
                   alt={site.meta.title}
+                  width="512"
+                  height="512"
                   class="hidden h-9 w-auto sm:h-10 dark:block"
                 />
               )}

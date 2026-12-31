@@ -11,11 +11,6 @@ import config from '@/config'
 const { site, nav, social } = config
 
 const navbarSocials = social.filter((s) => s.placements.includes('navbar'))
-
-const localizedNav = nav.map((link) => ({
-  href: link.href,
-  label: link.href.includes('posts') ? '文章' : '项目',
-}))
 ---
 
 <header class="sticky top-0 z-50 w-full border-b border-border bg-background">
@@ -50,7 +45,7 @@ const localizedNav = nav.map((link) => ({
       <div class="flex items-center gap-2">
         {/* Desktop nav */}
         <div class="hidden items-center gap-2 md:flex">
-          {localizedNav.map((link) => (
+          {nav.map((link) => (
             <a
               href={link.href}
               class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-medium')}
@@ -80,7 +75,7 @@ const localizedNav = nav.map((link) => ({
 
         {/* Mobile nav */}
         <div class="flex md:hidden">
-          <MobileMenu client:media="(max-width: 767px)" navLinks={localizedNav}>
+          <MobileMenu client:media="(max-width: 767px)" navLinks={nav}>
             <div class="flex items-center justify-center gap-6 pt-4">
               {navbarSocials.map((social) => (
                 <a

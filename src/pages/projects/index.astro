@@ -32,14 +32,23 @@ const projectsData = sortedProjects.map((project) => ({
   <Header />
   <Main flush>
     <section class="w-full">
-      <div class="wrapper px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
-        <p class="mb-3 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          // Projects
-        </p>
-        <h1 class="mb-3 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">项目</h1>
-        <p class="max-w-2xl text-base text-muted-foreground sm:text-lg">
-          我创建或维护的开源项目与实践。
-        </p>
+      <div class="wrapper flex flex-wrap items-end justify-between gap-4 px-5 py-7 sm:px-8 sm:py-8 lg:px-10">
+        <div>
+          <p class="mb-2 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            // Projects
+          </p>
+          <h1 class="mb-2 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+            项目
+          </h1>
+          <p class="max-w-2xl text-base text-muted-foreground">我创建或维护的开源项目与实践。</p>
+        </div>
+        <span
+          lang="en"
+          class="font-mono text-xs tracking-wide text-muted-foreground uppercase tabular-nums"
+        >
+          {String(projectsData.length).padStart(2, '0')}{' '}
+          {projectsData.length === 1 ? 'Project' : 'Projects'}
+        </span>
       </div>
     </section>
 

@@ -3,6 +3,7 @@ import type { ProjectCardProps, ProjectCategoryKey } from '@/types'
 import { CATEGORY_LABELS } from '@/types'
 import ProjectCard from './ProjectCard'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { FolderGit2 } from 'lucide-react'
@@ -78,17 +79,18 @@ export default function ProjectList({ projects }: ProjectListProps) {
               variant="outline"
               size="sm"
               className="flex-wrap"
+              aria-label="项目分类筛选"
             >
               {categories.map(({ key, label, count }) => (
                 <ToggleGroupItem
                   key={key}
                   value={key}
-                  className="gap-1.5 rounded-none font-mono text-xs"
+                  className="gap-1.5 rounded-none font-mono text-xs focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span>{label}</span>
                   <Badge
                     variant="secondary"
-                    className="h-4 min-w-4 rounded-none px-1 font-mono text-[10px]"
+                    className="h-4 min-w-4 rounded-none px-1 font-mono text-xs tabular-nums"
                   >
                     {count}
                   </Badge>
@@ -97,14 +99,11 @@ export default function ProjectList({ projects }: ProjectListProps) {
             </ToggleGroup>
           )}
         </div>
-        <span className="shrink-0 font-mono text-xs tracking-wide text-muted-foreground uppercase">
-          {String(filteredProjects.length).padStart(2, '0')} Projects
-        </span>
       </div>
 
       {/* Projects Wireframe Grid */}
       {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 gap-px border-b border-border bg-border md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px border-b border-border bg-border lg:grid-cols-2">
           {filteredProjects.map((project) => (
             <div key={project.title} className="h-full w-full bg-background">
               <ProjectCard {...project} />
@@ -118,11 +117,20 @@ export default function ProjectList({ projects }: ProjectListProps) {
               <EmptyMedia variant="icon">
                 <FolderGit2 />
               </EmptyMedia>
-              <EmptyTitle>暂无该分类下的项目</EmptyTitle>
+              <EmptyTitle>当前分类下暂无匹配开源项目</EmptyTitle>
               <EmptyDescription className="text-xs">
-                可切换到其他分类查看全部开源作品
+                你可以切换回「全部」分类，或前往 GitHub 查看归档仓库。
               </EmptyDescription>
             </EmptyHeader>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedCategory('all')}
+              className="mt-4 rounded-none font-mono text-xs"
+            >
+              重置分类筛选
+            </Button>
           </Empty>
         </div>
       )}

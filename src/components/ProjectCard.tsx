@@ -1,7 +1,7 @@
 import type { ProjectCardProps } from '@/types'
 import { CATEGORY_LABELS } from '@/types'
-import { Scale, ExternalLink, Sparkles } from 'lucide-react'
-import { SiGithub, SiNpm } from 'react-icons/si'
+import { ProjectCover } from '@/components/ProjectCover'
+import { ArrowUpRight, Scale } from 'lucide-react'
 
 const languageColors: Record<string, string> = {
   TypeScript: '#3178c6',
@@ -31,21 +31,12 @@ const languageColors: Record<string, string> = {
 
 const getStatusBadge = (status: string) => {
   if (status.includes('活跃') || status.toLowerCase().includes('active')) {
-    return {
-      dotClass: 'bg-emerald-500',
-      text: status,
-    }
+    return { dotClass: 'bg-emerald-500', text: status }
   }
   if (status.includes('贡献') || status.includes('开发') || status.toLowerCase().includes('wip')) {
-    return {
-      dotClass: 'bg-indigo-500',
-      text: status,
-    }
+    return { dotClass: 'bg-indigo-500', text: status }
   }
-  return {
-    dotClass: 'bg-amber-500',
-    text: status,
-  }
+  return { dotClass: 'bg-amber-500', text: status }
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
@@ -53,7 +44,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   description,
   date,
   tags,
-  image,
   githubUrl,
   demoUrl,
   npmUrl,
@@ -63,19 +53,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   category,
   highlights,
 }: ProjectCardProps) => {
-  const imageWrapperClass = 'relative block aspect-[2/1] w-full overflow-hidden bg-muted'
-  const imageUrl = image ? (typeof image === 'string' ? image : image.src) : undefined
   const primaryLink = demoUrl || githubUrl || npmUrl
   const statusInfo = status ? getStatusBadge(status) : null
-
-  const image_ = imageUrl ? (
-    <img
-      src={imageUrl}
-      alt={title}
-      className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-      loading="lazy"
-    />
-  ) : null
 
   const dateObj = typeof date === 'string' ? new Date(date) : date
   const isoString =
@@ -85,28 +64,30 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       ? `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`
       : ''
 
+  const cover = (
+    <ProjectCover title={title} category={category} language={language} license={license} />
+  )
+
   return (
     <article className="group flex h-full flex-col bg-background transition-colors hover:bg-muted/60">
-      {image_ && (
-        <div className="border-b border-border p-5 pb-0 sm:p-6 sm:pb-0">
-          <div className="mb-5 overflow-hidden border border-border">
-            {primaryLink ? (
-              <a
-                href={primaryLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-hidden
-                tabIndex={-1}
-                className={imageWrapperClass}
-              >
-                {image_}
-              </a>
-            ) : (
-              <div className={imageWrapperClass}>{image_}</div>
-            )}
-          </div>
+      <div className="border-b border-border p-5 pb-0 sm:p-6 sm:pb-0">
+        <div className="mb-5">
+          {primaryLink ? (
+            <a
+              href={primaryLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-hidden
+              tabIndex={-1}
+              className="block"
+            >
+              {cover}
+            </a>
+          ) : (
+            cover
+          )}
         </div>
-      )}
+      </div>
 
       <div className="flex grow flex-col p-5 sm:p-6">
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -115,8 +96,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           </span>
 
           {statusInfo && (
-            <div className="inline-flex items-center gap-1.5 border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
-              <span className={`h-1.5 w-1.5 rounded-full ${statusInfo.dotClass}`} />
+            <div className="inline-flex items-center gap-1.5 border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground">
+              <span className={`size-1.5 rounded-full ${statusInfo.dotClass}`} aria-hidden="true" />
               <span>{statusInfo.text}</span>
             </div>
           )}
@@ -127,14 +108,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             href={primaryLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="group/link block"
+            className="inline-block rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <h2 className="text-lg font-medium tracking-tight text-foreground transition-colors group-hover/link:text-primary sm:text-xl">
+            <h2 className="text-xl font-medium tracking-tight text-foreground transition-colors hover:text-primary">
               {title}
             </h2>
           </a>
         ) : (
-          <h2 className="text-lg font-medium tracking-tight text-foreground sm:text-xl">{title}</h2>
+          <h2 className="text-xl font-medium tracking-tight text-foreground">{title}</h2>
         )}
 
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
@@ -142,11 +123,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         </p>
 
         {highlights && highlights.length > 0 && (
-          <ul className="mt-4 space-y-1.5 border border-border bg-muted/30 p-3 text-xs text-foreground/80">
+          <ul className="mt-4 space-y-1.5 border border-border bg-muted/30 p-3 text-xs text-foreground">
             {highlights.slice(0, 2).map((highlight) => (
-              <li key={highlight} className="flex items-start gap-1.5 leading-snug">
-                <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
-                <span className="line-clamp-1">{highlight}</span>
+              <li key={highlight} className="line-clamp-2 leading-snug">
+                • {highlight}
               </li>
             ))}
           </ul>
@@ -157,7 +137,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                className="border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground"
               >
                 {tag}
               </span>
@@ -166,43 +146,42 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         )}
 
         <div className="mt-auto pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 text-xs text-muted-foreground">
-            <div className="flex items-center gap-3 font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 font-mono text-xs text-muted-foreground">
+            <div className="flex items-center gap-3">
               {isoString && (
-                <time dateTime={isoString} className="text-muted-foreground">
+                <time dateTime={isoString} className="tabular-nums">
                   {formattedDate}
                 </time>
               )}
               {language && (
-                <div className="flex items-center gap-1.5 text-foreground" title="主要语言">
+                <span className="inline-flex items-center gap-1.5 text-foreground" title="主要语言">
                   <span
-                    className="h-2 w-2 rounded-full"
-                    style={{
-                      backgroundColor: languageColors[language] || 'currentColor',
-                    }}
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: languageColors[language] || 'currentColor' }}
+                    aria-hidden="true"
                   />
-                  <span>{language}</span>
-                </div>
+                  {language}
+                </span>
               )}
               {license && (
-                <div className="flex items-center gap-1 text-muted-foreground" title="开源协议">
-                  <Scale className="h-3.5 w-3.5" />
-                  <span>{license}</span>
-                </div>
+                <span className="inline-flex items-center gap-1" title="开源协议">
+                  <Scale className="size-3.5" aria-hidden="true" />
+                  {license}
+                </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               {demoUrl && (
                 <a
                   href={demoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${title} 在线演示`}
-                  className="inline-flex items-center gap-1 border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground transition-colors hover:bg-muted hover:text-primary"
+                  className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <ExternalLink className="h-3 w-3" />
                   <span>体验</span>
+                  <ArrowUpRight className="size-3" aria-hidden="true" />
                 </a>
               )}
               {npmUrl && (
@@ -211,10 +190,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${title} NPM 包`}
-                  className="inline-flex items-center gap-1 border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground transition-colors hover:bg-muted hover:text-primary"
+                  className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <SiNpm className="h-3 w-3 text-red-500" />
                   <span>NPM</span>
+                  <ArrowUpRight className="size-3" aria-hidden="true" />
                 </a>
               )}
               {githubUrl && (
@@ -223,10 +202,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${title} GitHub 仓库`}
-                  className="inline-flex items-center gap-1 border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground transition-colors hover:bg-muted hover:text-primary"
+                  className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <SiGithub className="h-3 w-3" />
                   <span>源码</span>
+                  <ArrowUpRight className="size-3" aria-hidden="true" />
                 </a>
               )}
             </div>

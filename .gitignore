@@ -32,3 +32,7 @@ pnpm-debug.log*
 
 # CodeGraph
 .codegraph/
+
+# Stitch
+.stitch.json
+.stitch/

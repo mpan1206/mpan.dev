@@ -3,90 +3,394 @@ import Layout from '@/layouts/Layout.astro'
 import Header from '@/components/Header.astro'
 import Main from '@/components/Main.astro'
 import Footer from '@/components/Footer.tsx'
-import { SocialIcon } from '@/components/SocialIcon'
+import { getCollection } from 'astro:content'
 import config from '@/config'
 import { skillDomains } from '@/data/skills'
 import { experiences } from '@/data/experiences'
-import { ArrowRight } from 'lucide-react'
+import { CATEGORY_LABELS } from '@/types'
+import { formatMonoDate } from '@/utils/formatDate'
+import { getPostUrl } from '@/utils/getPostPaths'
+import { getReadingTime } from '@/utils/readingTime'
+import { ArrowUpRight } from 'lucide-react'
 
-const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
+const allProjects = await getCollection('projects')
+const sortedProjects = allProjects.sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+)
+
+const allPosts = await getCollection('posts')
+const sortedPosts = allPosts.sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+)
+const featuredPosts = sortedPosts.slice(0, 3)
+
+const techIndexRows = [
+  {
+    label: '前端生态（React / Vue）',
+    domains: ['React 生态', 'Vue 生态'],
+  },
+  {
+    label: '鸿蒙原生与跨端微前端',
+    domains: ['鸿蒙原生', '跨端与微前端'],
+  },
+  {
+    label: '音视频与实时通信',
+    domains: ['音视频与通信'],
+  },
+  {
+    label: '服务端、数据库与运维',
+    domains: ['后端与数据库', 'DevOps 运维'],
+  },
+  {
+    label: 'Web 前沿与 Agentic Coding',
+    domains: ['Web 前沿探索', 'Agentic Coding'],
+  },
+].map((row) => ({
+  label: row.label,
+  items: skillDomains
+    .filter((domain) => row.domains.includes(domain.title))
+    .flatMap((domain) => domain.items.map((item) => item.name)),
+}))
+
+const githubUrl =
+  config.social.find((s) => s.name === 'github')?.url ?? 'https://github.com/mpan1206'
+const githubHandle = githubUrl.replace(/^https?:\/\//, '')
+const email = config.site.meta.email
+
+const formatMonth = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+
+const getStatusDotClass = (status: string) => {
+  if (status.includes('活跃') || status.toLowerCase().includes('active')) return 'bg-emerald-500'
+  if (status.includes('贡献') || status.includes('开发') || status.toLowerCase().includes('wip')) {
+    return 'bg-indigo-500'
+  }
+  return 'bg-amber-500'
+}
 ---
 
 <Layout ogType="website">
   <Header />
   <Main flush>
-    {/* 1. Self-Introduction Hero Band */}
+    {/* 1. Split Hero Band */}
     <section class="w-full bg-background">
-      <div class="wrapper px-5 pt-8 pb-7 text-center sm:px-8 sm:pt-10 sm:pb-9 lg:px-10">
-        <h1
-          lang="en"
-          class="vz-shine-text mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl"
-        >
-          Hey! I’m {config.site.meta.author}
-        </h1>
+      <div class="wrapper">
+        <div class="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          <div class="flex flex-col justify-between p-5 sm:p-8 lg:col-span-8 lg:p-10">
+            <div>
+              <div class="mb-4 inline-flex items-center gap-2 border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
+                <span
+                  class="vz-status-dot size-2 rounded-full bg-emerald-500"
+                  aria-hidden="true"
+                ></span>
+                <span>Open to Collaboration · 西安 / 远程</span>
+              </div>
 
-        <p class="mx-auto mt-3 text-base font-medium text-foreground/90 sm:text-lg">
-          {config.site.meta.description}
-        </p>
+              <h1
+                lang="en"
+                class="vz-shine-text max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl"
+              >
+                Hey! I’m {config.site.meta.author}
+              </h1>
 
-        <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          做过鸿蒙原生应用、企业级 Web 与多人音视频产品，目前在转型为人工智能开发者。
-        </p>
+              <p class="mt-3 text-base font-medium text-foreground sm:text-lg">
+                {config.site.meta.description} · 正在向 AI 工程化转型
+              </p>
 
-        <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="/posts/"
-            class="inline-flex items-center gap-1.5 border border-primary bg-primary px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            阅读文章
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
-          <a
-            href="/projects/"
-            class="inline-flex items-center gap-1.5 border border-border bg-background px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            浏览项目
-          </a>
-        </div>
+              <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                深耕 React / Vue 企业级 Web、鸿蒙原生应用（ArkTS / NAPI）与多人音视频（WebRTC /
+                mediasoup）架构，持续输出开源工具与工程实践文章。
+              </p>
+            </div>
 
-        {heroSocials.length > 0 && (
-          <div class="mt-5 flex flex-wrap items-center justify-center gap-1.5">
-            {heroSocials.map((s) => (
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              {email && (
+                <a
+                  href={`mailto:${email}`}
+                  class="inline-flex items-center gap-1.5 border border-primary bg-primary px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  联系合作 · {email}
+                </a>
+              )}
               <a
-                href={s.url}
+                href="/projects/"
+                class="inline-flex items-center gap-1.5 border border-border bg-background px-4 py-2.5 font-mono text-xs font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                浏览项目
+              </a>
+              <a
+                href="/posts/"
+                class="inline-flex items-center gap-1.5 border border-border bg-background px-4 py-2.5 font-mono text-xs font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                阅读文章
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-col divide-y divide-border bg-muted/30 lg:col-span-4">
+            <div class="p-5 sm:p-6">
+              <p
+                lang="en"
+                class="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase"
+              >
+                // Snapshot
+              </p>
+              <dl class="mt-4 grid grid-cols-2 gap-4">
+                <div>
+                  <dt class="font-mono text-xs text-muted-foreground">开源项目</dt>
+                  <dd class="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                    {String(sortedProjects.length).padStart(2, '0')}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="font-mono text-xs text-muted-foreground">技术文章</dt>
+                  <dd class="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                    {String(sortedPosts.length).padStart(2, '0')}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="font-mono text-xs text-muted-foreground">技术领域</dt>
+                  <dd class="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                    {String(skillDomains.length).padStart(2, '0')}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="font-mono text-xs text-muted-foreground">工程经验</dt>
+                  <dd class="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                    4+ yrs
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div>
+                <p
+                  lang="en"
+                  class="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase"
+                >
+                  // Current Focus
+                </p>
+                <p class="mt-2 text-sm leading-relaxed text-foreground">
+                  Agentic Coding 工作流、MCP 工具集成、Astro 内容架构与现代前端测试工程化。
+                </p>
+              </div>
+              <a
+                href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={s.linkTitle}
-                aria-label={s.linkTitle}
-                class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] hover:-translate-y-0.5 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="mt-4 inline-flex w-fit items-center gap-1 rounded-sm font-mono text-xs font-medium text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <SocialIcon name={s.name} className="size-[18px]" />
+                <span>{githubHandle}</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
-            ))}
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </section>
 
-    {/* 2. Skills Visual Logo Grid Band */}
+    {/* 2. Featured Projects Band (2x2 wireframe grid) */}
     <section
-      aria-labelledby="tech-stack-heading"
-      class="w-full grow border-t border-border bg-background"
+      aria-labelledby="featured-projects-heading"
+      class="w-full border-t border-border bg-background"
     >
       <div class="wrapper wrapper--ticks">
-        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-7 sm:px-8 lg:px-10">
           <div>
             <p
               lang="en"
               class="mb-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase"
             >
-              <span aria-hidden="true">//</span> Skills
+              <span aria-hidden="true">//</span> Featured Projects
             </p>
             <h2
-              id="tech-stack-heading"
+              id="featured-projects-heading"
               class="text-2xl font-medium tracking-tight text-foreground md:text-3xl"
             >
-              技术领域
+              代表开源项目
+            </h2>
+          </div>
+          <a
+            href="/projects/"
+            class="rounded-sm font-mono text-xs font-medium text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            查看全部 {String(sortedProjects.length).padStart(2, '0')} 个项目 →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-px bg-border lg:grid-cols-2">
+          {sortedProjects.map((project) => {
+            const primaryLink =
+              project.data.demoUrl || project.data.githubUrl || project.data.npmUrl
+            const categoryLabel = project.data.category
+              ? CATEGORY_LABELS[project.data.category]
+              : 'Project'
+            const metaLine = [project.data.language, project.data.license]
+              .filter(Boolean)
+              .join(' · ')
+
+            return (
+              <article class="flex flex-col justify-between gap-4 bg-background p-5 transition-colors hover:bg-muted/60 sm:p-7">
+                <div>
+                  <div class="mb-3 flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs text-muted-foreground uppercase tabular-nums">
+                      // {categoryLabel} · {formatMonth(project.data.publishDate)}
+                    </span>
+                    {project.data.status && (
+                      <span class="inline-flex items-center gap-1.5 border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground">
+                        <span
+                          class:list={[
+                            'size-1.5 rounded-full',
+                            getStatusDotClass(project.data.status),
+                          ]}
+                          aria-hidden="true"
+                        />
+                        {project.data.status}
+                      </span>
+                    )}
+                  </div>
+
+                  {primaryLink ? (
+                    <a
+                      href={primaryLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-block rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      <h3 class="text-xl font-medium tracking-tight text-foreground transition-colors hover:text-primary">
+                        {project.data.title}
+                      </h3>
+                    </a>
+                  ) : (
+                    <h3 class="text-xl font-medium tracking-tight text-foreground">
+                      {project.data.title}
+                    </h3>
+                  )}
+
+                  <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {project.data.description}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 font-mono text-xs text-muted-foreground">
+                  <span>{metaLine}</span>
+                  <div class="flex items-center gap-3">
+                    {project.data.demoUrl && (
+                      <a
+                        href={project.data.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-0.5 rounded-sm text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        体验 <ArrowUpRight className="size-3" aria-hidden="true" />
+                      </a>
+                    )}
+                    {project.data.npmUrl && (
+                      <a
+                        href={project.data.npmUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-0.5 rounded-sm text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        NPM <ArrowUpRight className="size-3" aria-hidden="true" />
+                      </a>
+                    )}
+                    {project.data.githubUrl && (
+                      <a
+                        href={project.data.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-0.5 rounded-sm text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        源码 <ArrowUpRight className="size-3" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+
+    {/* 3. Featured Writing Band */}
+    <section
+      aria-labelledby="featured-posts-heading"
+      class="w-full border-t border-border bg-background"
+    >
+      <div class="wrapper wrapper--ticks">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-7 sm:px-8 lg:px-10">
+          <div>
+            <p
+              lang="en"
+              class="mb-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase"
+            >
+              <span aria-hidden="true">//</span> Featured Writing
+            </p>
+            <h2
+              id="featured-posts-heading"
+              class="text-2xl font-medium tracking-tight text-foreground md:text-3xl"
+            >
+              精选技术文章
+            </h2>
+          </div>
+          <a
+            href="/posts/"
+            class="rounded-sm font-mono text-xs font-medium text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            查看全部 {String(sortedPosts.length).padStart(2, '0')} 篇文章 →
+          </a>
+        </div>
+
+        <div class="flex flex-col divide-y divide-border">
+          {featuredPosts.map((post) => {
+            const firstTag = post.data.tags?.[0] ?? '文章'
+            const readingTime = getReadingTime(post.body ?? '')
+            return (
+              <a
+                href={getPostUrl(post.id)}
+                class="group grid grid-cols-1 gap-3 p-5 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-8 lg:grid-cols-12 lg:items-center lg:px-10"
+              >
+                <time
+                  datetime={post.data.publishDate.toISOString()}
+                  class="font-mono text-xs text-muted-foreground tabular-nums lg:col-span-2"
+                >
+                  {formatMonoDate(post.data.publishDate)}
+                </time>
+                <span class="text-base font-medium text-foreground transition-colors group-hover:text-primary lg:col-span-7">
+                  {post.data.title}
+                </span>
+                <span class="font-mono text-xs text-muted-foreground lg:col-span-3 lg:text-right">
+                  {firstTag} · {readingTime}
+                </span>
+              </a>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+
+    {/* 4. Compact Technical Index Band */}
+    <section
+      aria-labelledby="tech-index-heading"
+      class="w-full border-t border-border bg-background"
+    >
+      <div class="wrapper wrapper--ticks">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-7 sm:px-8 lg:px-10">
+          <div>
+            <p
+              lang="en"
+              class="mb-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase"
+            >
+              <span aria-hidden="true">//</span> Technical Index
+            </p>
+            <h2
+              id="tech-index-heading"
+              class="text-2xl font-medium tracking-tight text-foreground md:text-3xl"
+            >
+              技术栈索引
             </h2>
           </div>
           <span lang="en" class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
@@ -94,43 +398,26 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
           </span>
         </div>
 
-        <ul class="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
-          {skillDomains.map((domain, domainIdx) => (
-            <li
-              class="vz-skill-card flex flex-col gap-5 bg-background p-5 sm:p-6"
-              style={`--stagger: ${domainIdx};`}
-            >
-              <h3 class="text-base font-semibold tracking-tight text-foreground">{domain.title}</h3>
-
-              <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {domain.items.map(({ name, Icon, color }) => (
-                  <div class="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 py-3.5 text-center">
-                    <span class="flex size-8 items-center justify-center">
-                      <Icon
-                        className="size-6"
-                        style={color === 'currentColor' ? undefined : { color }}
-                        aria-hidden="true"
-                      />
-                    </span>
-                    <span class="w-full truncate font-mono text-xs font-medium text-muted-foreground">
-                      {name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </li>
+        <div class="flex flex-col divide-y divide-border">
+          {techIndexRows.map((row) => (
+            <div class="grid grid-cols-1 gap-2 px-5 py-4 sm:px-8 lg:grid-cols-12 lg:items-center lg:px-10">
+              <span class="text-sm font-semibold text-foreground lg:col-span-3">{row.label}</span>
+              <span class="font-mono text-xs leading-relaxed text-muted-foreground lg:col-span-9">
+                {row.items.join(' · ')}
+              </span>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
 
-    {/* 3. Work Experience Timeline Band */}
+    {/* 5. Work Experience Summary Band */}
     <section
       aria-labelledby="experience-heading"
       class="w-full border-t border-border bg-background"
     >
       <div class="wrapper wrapper--ticks">
-        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 py-7 sm:px-8 lg:px-10">
           <div>
             <p
               lang="en"
@@ -142,7 +429,7 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
               id="experience-heading"
               class="text-2xl font-medium tracking-tight text-foreground md:text-3xl"
             >
-              曾经待过
+              工作经历摘要
             </h2>
           </div>
           <span lang="en" class="font-mono text-xs tracking-wide text-muted-foreground uppercase">
@@ -150,75 +437,38 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
           </span>
         </div>
 
-        <div class="px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
-          <ol class="relative border-l border-border pl-7 sm:pl-9">
-            {experiences.map((exp, idx) => {
-              const isCurrent = Boolean(exp.current)
-              return (
-                <li class="vz-skill-card relative pb-10 last:pb-0" style={`--stagger: ${idx};`}>
-                  {/* Timeline node */}
-                  <span
-                    class:list={[
-                      'absolute top-1.5 flex size-3.5 items-center justify-center rounded-full bg-background ring-4 ring-background',
-                      '-left-[35px] sm:-left-[43px]',
-                      isCurrent ? 'border border-emerald-500/50' : 'border-2 border-border',
-                    ]}
-                    aria-hidden="true"
-                  >
-                    {isCurrent && <span class="vz-status-dot size-2 rounded-full bg-emerald-500" />}
-                  </span>
+        <div class="grid grid-cols-1 gap-px bg-border lg:grid-cols-2">
+          {experiences.map((exp) => (
+            <div class="bg-background p-5 sm:p-8">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span class="border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs font-medium text-foreground tabular-nums">
+                  {exp.period}
+                </span>
+                {exp.location && (
+                  <span class="font-mono text-xs text-muted-foreground">{exp.location}</span>
+                )}
+              </div>
 
-                  {/* Date & location header */}
-                  <div class="mb-3 flex flex-wrap items-center gap-2.5">
-                    <span class="inline-flex items-center rounded-sm border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs font-medium text-foreground tabular-nums">
-                      {exp.period}
-                    </span>
-                    {isCurrent && (
-                      <span
-                        lang="en"
-                        class="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 uppercase dark:text-emerald-400"
-                      >
-                        Current
-                      </span>
-                    )}
-                    {exp.location && (
-                      <span class="font-mono text-xs text-muted-foreground">{exp.location}</span>
-                    )}
-                  </div>
+              <h3 class="text-lg font-semibold text-foreground">
+                {exp.role}{' '}
+                <span class="font-mono text-xs font-normal text-muted-foreground">
+                  @ {exp.company}
+                </span>
+              </h3>
 
-                  {/* Role card */}
-                  <div class="rounded-lg border border-border bg-background p-5 sm:p-6">
-                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 class="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                        {exp.role}
-                      </h3>
-                      <span class="font-mono text-xs text-muted-foreground">@ {exp.company}</span>
-                    </div>
-
-                    <ul class="mt-4 flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
-                      {exp.highlights.map((item) => (
-                        <li class="flex items-start gap-2.5">
-                          <span
-                            class="mt-2 size-1 shrink-0 rounded-full bg-foreground/50"
-                            aria-hidden="true"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div class="mt-4 flex flex-wrap gap-1.5">
-                      {exp.tags.map((tag) => (
-                        <span class="rounded-sm border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
+              <ul class="mt-3 flex flex-col gap-1.5 text-sm leading-relaxed text-muted-foreground">
+                {exp.highlights.slice(0, 2).map((item) => (
+                  <li class="flex items-start gap-2">
+                    <span
+                      class="mt-2 size-1 shrink-0 rounded-full bg-foreground/50"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </section>

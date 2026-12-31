@@ -103,7 +103,7 @@ export default function ProjectList({ projects }: ProjectListProps) {
 
       {/* Projects Wireframe Grid */}
       {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 gap-px border-b border-border bg-border lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-px bg-border lg:grid-cols-2">
           {filteredProjects.map((project) => (
             <div key={project.title} className="h-full w-full bg-background">
               <ProjectCard {...project} />

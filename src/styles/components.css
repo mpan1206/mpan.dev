@@ -15,6 +15,14 @@
     }
   }
 
+  .wrapper--ticks {
+    border-top: 1px solid var(--border);
+  }
+
+  .wrapper--ticks-bottom {
+    border-bottom: 1px solid var(--border);
+  }
+
   .wrapper--ticks::before,
   .tick-left::before {
     content: '';
@@ -48,28 +56,24 @@
   .wrapper--ticks-bottom::before {
     content: '';
     position: absolute;
-    bottom: -5px;
+    top: calc(100% + 1px);
     left: 0;
     width: 0;
     height: 0;
-    border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent;
+    border-top: 5px solid var(--border);
     border-right: 5px solid transparent;
-    border-left: 5px solid var(--border);
     pointer-events: none;
   }
 
   .wrapper--ticks-bottom::after {
     content: '';
     position: absolute;
-    bottom: -5px;
+    top: calc(100% + 1px);
     right: 0;
     width: 0;
     height: 0;
-    border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent;
+    border-top: 5px solid var(--border);
     border-left: 5px solid transparent;
-    border-right: 5px solid var(--border);
     pointer-events: none;
   }
 

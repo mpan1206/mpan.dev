@@ -162,10 +162,7 @@ export default function PostArchive({ posts }: PostArchiveProps) {
       {featuredPost ? (
         <>
           {/* Asymmetric Featured Hero */}
-          <section
-            aria-labelledby="featured-posts-heading"
-            className="w-full border-t border-border bg-background"
-          >
+          <section aria-labelledby="featured-posts-heading" className="w-full bg-background">
             <div className="wrapper wrapper--ticks">
               <h2 id="featured-posts-heading" className="sr-only">
                 精选文章
@@ -233,15 +230,12 @@ export default function PostArchive({ posts }: PostArchiveProps) {
 
           {/* 2-Column Text-Only Editorial Grid */}
           {gridPosts.length > 0 && (
-            <section
-              aria-labelledby="archive-heading"
-              className="w-full grow border-t border-border bg-background"
-            >
+            <section aria-labelledby="archive-heading" className="w-full grow bg-background">
               <div className="wrapper wrapper--ticks flex h-full flex-col">
                 <h2 id="archive-heading" className="sr-only">
                   全部文章
                 </h2>
-                <div className="grid grid-cols-1 gap-px border-b border-border bg-border md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-px bg-border md:grid-cols-2">
                   {gridPosts.map((post, index) => {
                     const isOddLast = gridPosts.length % 2 === 1 && index === gridPosts.length - 1
                     return (
@@ -264,7 +258,7 @@ export default function PostArchive({ posts }: PostArchiveProps) {
           )}
         </>
       ) : (
-        <section className="w-full grow border-t border-border bg-background">
+        <section className="w-full grow bg-background">
           <div className="wrapper wrapper--ticks p-5 sm:p-8 lg:p-10">
             <Empty className="rounded-none border border-dashed border-border py-16">
               <EmptyHeader>

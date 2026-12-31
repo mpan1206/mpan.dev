@@ -20,7 +20,7 @@ const Footer: React.FC = () => {
   const footerSocials = config.social.filter((s) => s.placements.includes('footer'))
 
   return (
-    <footer className="box-border w-full border-t border-border bg-background">
+    <footer className="box-border w-full bg-background">
       <div className="wrapper wrapper--ticks">
         {/* Directory Band */}
         <div className="grid grid-cols-1 gap-x-10 gap-y-8 px-5 py-10 sm:px-8 md:grid-cols-[1.2fr_0.5fr_1.2fr] lg:grid-cols-[2fr_1fr_3fr] lg:px-10">
@@ -107,13 +107,14 @@ const Footer: React.FC = () => {
         </div>
 
         {/* Copyright Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-4 font-mono text-xs text-muted-foreground sm:px-8 lg:px-10">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border px-5 py-4 text-center font-mono text-xs text-muted-foreground sm:px-8 lg:px-10">
           <span>
             <span data-footer-year data-start-year={START_YEAR}>
               {yearRange}
             </span>{' '}
             &copy; {config.site.meta.title}
           </span>
+          <span aria-hidden="true">·</span>
           <a
             target="_blank"
             href="https://creativecommons.org/licenses/by-nc-sa/4.0/"

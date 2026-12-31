@@ -138,11 +138,9 @@
       var(--foreground) 72%,
       var(--foreground) 100%
     );
-    background-size: 260% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: vz-shine 7s ease-in-out infinite;
   }
 
   .dark .vz-shine-text {
@@ -156,170 +154,62 @@
       #fafafa 72%,
       #fafafa 100%
     );
-    background-size: 260% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .vz-status-dot {
-    animation: vz-pulse-dot 2.2s ease-in-out infinite;
-  }
-
-  /* Grainy chromatic light-ray frames */
-  .vz-ray-frame {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  .vz-ray-frame::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.28;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    z-index: 1;
-  }
-
-  .vz-ray-indigo {
-    background:
-      linear-gradient(
-        125deg,
-        transparent 10%,
-        rgba(99, 102, 241, 0.55) 28%,
-        rgba(199, 210, 254, 0.35) 31%,
-        transparent 40%,
-        rgba(56, 189, 248, 0.45) 56%,
-        transparent 72%
-      ),
-      linear-gradient(155deg, #171547 0%, #3730a3 36%, #1d4ed8 68%, #0f172a 100%);
-  }
-
-  .vz-ray-violet {
-    background:
-      linear-gradient(
-        122deg,
-        transparent 14%,
-        rgba(192, 132, 252, 0.5) 30%,
-        rgba(245, 208, 254, 0.3) 33%,
-        transparent 44%,
-        rgba(139, 92, 246, 0.55) 60%,
-        transparent 78%
-      ),
-      linear-gradient(150deg, #1e1033 0%, #5b21b6 38%, #6d28d9 68%, #1e1b4b 100%);
-  }
-
-  .vz-ray-emerald {
-    background:
-      linear-gradient(
-        128deg,
-        transparent 12%,
-        rgba(52, 211, 153, 0.48) 29%,
-        rgba(167, 243, 208, 0.28) 32%,
-        transparent 42%,
-        rgba(45, 212, 191, 0.42) 60%,
-        transparent 76%
-      ),
-      linear-gradient(152deg, #052e2b 0%, #047857 40%, #0f766e 70%, #091e20 100%);
-  }
-
-  .vz-ray-amber {
-    background:
-      linear-gradient(
-        124deg,
-        transparent 14%,
-        rgba(251, 146, 60, 0.55) 30%,
-        rgba(254, 215, 170, 0.32) 33%,
-        transparent 43%,
-        rgba(244, 63, 94, 0.42) 62%,
-        transparent 78%
-      ),
-      linear-gradient(150deg, #2d0f14 0%, #9a3412 38%, #c2410c 66%, #1f1215 100%);
-  }
-
-  .vz-ray-banner {
-    background:
-      linear-gradient(
-        112deg,
-        transparent 6%,
-        rgba(139, 92, 246, 0.6) 18%,
-        rgba(221, 214, 254, 0.32) 21%,
-        transparent 28%,
-        rgba(56, 189, 248, 0.52) 48%,
-        transparent 56%,
-        rgba(249, 115, 22, 0.55) 74%,
-        rgba(254, 215, 170, 0.25) 77%,
-        transparent 88%
-      ),
-      linear-gradient(105deg, #1b1138 0%, #312e81 32%, #0c4a6e 62%, #7c2d12 100%);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: vz-pulse-dot 2.2s ease-in-out infinite;
+    }
   }
 
   /* Visual skill logo cards & motion */
   .vz-skill-card {
-    animation: vz-card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(var(--stagger, 0) * 55ms);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: vz-card-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--stagger, 0) * 35ms);
+    }
   }
 
   .vz-logo-tile {
     --tile-accent: var(--foreground);
     position: relative;
     transition:
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
       border-color 0.25s ease,
       background-color 0.25s ease,
       box-shadow 0.25s ease;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
   }
 
   .vz-logo-tile:hover,
   .vz-logo-tile:focus-visible {
-    transform: translateY(-3px) scale(1.03);
     border-color: color-mix(in srgb, var(--tile-accent) 45%, var(--border));
     background-color: color-mix(in srgb, var(--tile-accent) 7%, var(--background));
     box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--tile-accent) 35%, transparent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-3px) scale(1.03);
+    }
   }
 
   .vz-logo-tile-icon {
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
 
   .vz-logo-tile:hover .vz-logo-tile-icon {
-    transform: scale(1.12) rotate(-3deg);
-  }
-
-  .vz-float-idle {
-    animation: vz-float 4.8s ease-in-out infinite;
-    animation-delay: calc(var(--float-delay, 0) * 0.45s);
-  }
-
-  .vz-logo-tile:hover .vz-float-idle {
-    animation-play-state: paused;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .vz-shine-text,
-    .vz-status-dot,
-    .vz-skill-card,
-    .vz-float-idle {
-      animation: none;
-    }
-
-    .vz-skill-card {
-      opacity: 1;
-      transform: none;
-    }
-
-    .vz-logo-tile:hover,
-    .vz-logo-tile:focus-visible,
-    .vz-logo-tile:hover .vz-logo-tile-icon {
-      transform: none;
-    }
-
-    .vz-shine-text {
-      color: var(--foreground);
-      background: none;
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1.12) rotate(-3deg);
     }
   }
 }

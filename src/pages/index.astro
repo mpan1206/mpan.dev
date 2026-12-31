@@ -55,7 +55,7 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
                 rel="noopener noreferrer"
                 title={s.linkTitle}
                 aria-label={s.linkTitle}
-                class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-all hover:-translate-y-0.5 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] hover:-translate-y-0.5 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <SocialIcon name={s.name} className="size-[18px]" />
               </a>
@@ -97,16 +97,16 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
               <h3 class="text-base font-semibold tracking-tight text-foreground">{domain.title}</h3>
 
               <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {domain.items.map(({ name, href, Icon, color }, itemIdx) => (
+                {domain.items.map(({ name, href, Icon, color }) => (
                   <a
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     title={name}
-                    style={`--tile-accent: ${color === 'currentColor' ? 'var(--foreground)' : color}; --float-delay: ${(domainIdx * 2 + itemIdx) % 7};`}
+                    style={`--tile-accent: ${color === 'currentColor' ? 'var(--foreground)' : color};`}
                     class="vz-logo-tile group flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 py-3.5 text-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
-                    <span class="vz-float-idle flex size-8 items-center justify-center">
+                    <span class="flex size-8 items-center justify-center">
                       <Icon
                         className="vz-logo-tile-icon size-6"
                         style={color === 'currentColor' ? undefined : { color }}

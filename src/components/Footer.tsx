@@ -23,19 +23,19 @@ const Footer: React.FC = () => {
     <footer className="box-border w-full border-t border-border bg-background">
       <div className="wrapper wrapper--ticks">
         {/* Directory Band */}
-        <div className="grid grid-cols-1 gap-8 px-5 py-10 sm:px-8 md:grid-cols-[1.6fr_0.7fr_1.4fr] lg:px-10">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-8 px-5 py-10 sm:px-8 md:grid-cols-[1.2fr_0.5fr_1.2fr] lg:grid-cols-[2fr_1fr_3fr] lg:px-10">
           <div>
             <p className="mb-3 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
               // Built With
             </p>
-            <ul className="grid max-w-sm grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground sm:grid-cols-3 md:grid-cols-2">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground sm:grid-cols-3 md:grid-cols-2">
               {BUILT_WITH.map(({ name, url, Icon }) => (
-                <li key={name}>
+                <li key={name} className="flex">
                   <a
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                    className="inline-flex items-center gap-2 whitespace-nowrap transition-colors hover:text-foreground"
                   >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
                     <span>{name}</span>
@@ -49,15 +49,21 @@ const Footer: React.FC = () => {
             <p className="mb-3 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
               // Navigation
             </p>
-            <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-              <li>
-                <a href="/" className="transition-colors hover:text-foreground">
+            <ul className="flex flex-col gap-y-2.5 text-sm text-muted-foreground">
+              <li className="flex">
+                <a
+                  href="/"
+                  className="inline-flex items-center whitespace-nowrap transition-colors hover:text-foreground"
+                >
                   首页
                 </a>
               </li>
               {config.nav.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="transition-colors hover:text-foreground">
+                <li key={link.href} className="flex">
+                  <a
+                    href={link.href}
+                    className="inline-flex items-center whitespace-nowrap transition-colors hover:text-foreground"
+                  >
                     {link.label}
                   </a>
                 </li>
@@ -69,29 +75,29 @@ const Footer: React.FC = () => {
             <p className="mb-3 font-mono text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
               // Connect
             </p>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-muted-foreground sm:grid-cols-3 md:grid-cols-2">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
               {footerSocials.map((s) => (
-                <li key={s.name}>
+                <li key={s.name} className="flex">
                   <a
                     href={s.url}
                     target={s.url.startsWith('http') ? '_blank' : undefined}
                     rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}
                     title={s.linkTitle}
                     aria-label={s.linkTitle}
-                    className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                    className="inline-flex items-center gap-2 whitespace-nowrap transition-colors hover:text-foreground"
                   >
-                    <SocialIcon name={s.name} className="size-4" />
+                    <SocialIcon name={s.name} className="size-4 shrink-0" />
                     <span>{s.linkTitle}</span>
                   </a>
                 </li>
               ))}
               {config.site.meta.email && (
-                <li>
+                <li className="flex">
                   <a
                     href={`mailto:${config.site.meta.email}`}
-                    className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                    className="inline-flex items-center gap-2 whitespace-nowrap transition-colors hover:text-foreground"
                   >
-                    <Mail className="size-4" aria-hidden="true" />
+                    <Mail className="size-4 shrink-0" aria-hidden="true" />
                     <span>{config.site.meta.email}</span>
                   </a>
                 </li>

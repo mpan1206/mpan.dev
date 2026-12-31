@@ -90,6 +90,47 @@
   }
 
   /* Post prose hairline refinements */
+  .post-prose :is(h2, h3)[id] {
+    position: relative;
+  }
+
+  .post-prose .heading-anchor {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .post-prose .heading-anchor {
+      position: absolute;
+      left: -1.65rem;
+      top: 0.15em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-foreground);
+      opacity: 0;
+      text-decoration: none;
+      transition:
+        opacity 150ms ease,
+        color 150ms ease;
+    }
+
+    .post-prose h2 .heading-anchor {
+      top: calc(1.5rem + 0.18em);
+    }
+
+    .post-prose > h2:first-child .heading-anchor,
+    .post-prose hr + h2 .heading-anchor,
+    .post-prose blockquote + h2 .heading-anchor {
+      top: 0.18em;
+    }
+
+    .post-prose :is(h2, h3)[id]:hover .heading-anchor,
+    .post-prose .heading-anchor:focus-visible {
+      opacity: 1;
+      color: var(--foreground);
+    }
+  }
+
   .post-prose h2 {
     border-top: 1px solid var(--border);
     padding-top: 1.5rem;

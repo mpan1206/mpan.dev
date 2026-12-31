@@ -4,24 +4,26 @@ import Layout from '@/layouts/Layout.astro'
 import Header from '@/components/Header.astro'
 import Main from '@/components/Main.astro'
 import Footer from '@/components/Footer.tsx'
-import BackButton from '@/components/BackButton.astro'
 import BackToTop from '@/components/BackToTop.astro'
 import TableOfContents from '@/components/TableOfContents.astro'
 import { MobileTableOfContents } from '@/components/MobileTableOfContents'
-import { ShareButton } from '@/components/ShareButton'
-import { Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react'
+import { PostCopyActions } from '@/components/PostCopyActions'
+import { PostFeaturedCover } from '@/components/PostFeaturedCover'
+import { SocialIcon } from '@/components/SocialIcon'
+import { ArrowLeftIcon, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import Callout from '@/components/Callout'
 import MdxPre from '@/components/MdxPre.astro'
 import { formatMonoDate } from '@/utils/formatDate'
 import { getReadingTime } from '@/utils/readingTime'
 import { getPostCoverImage, getPostUrl } from '@/utils/getPostPaths'
+import { generateShareUrl } from '@/utils/share-url'
 import config from '@/config'
 import type { PostLayoutProps } from '@/types'
 
 export interface Props extends PostLayoutProps {}
 
-const { entry, prevEntry, nextEntry, relatedEntries = [] } = Astro.props
+const { entry, prevEntry, nextEntry } = Astro.props
 const { Content, headings } = await render(entry)
 const readingTime = getReadingTime(entry.body ?? '')
 const rawCharCount = (entry.body ?? '')
@@ -31,21 +33,15 @@ const rawCharCount = (entry.body ?? '')
 const approxWords = Math.max(100, Math.round(rawCharCount / 100) * 100).toLocaleString('en-US')
 
 const { site, share } = config
-const githubUrl = config.social.find((s) => s.name === 'github')?.url
-const authorInitials = site.meta.author
-  .split(/\s+/)
-  .map((part) => part[0])
-  .join('')
-  .slice(0, 2)
-  .toUpperCase()
-
 const postUrl = getPostUrl(entry.id)
+const fullUrl = new URL(postUrl, site.meta.url).href
 const prevUrl = prevEntry ? getPostUrl(prevEntry.id) : null
 const nextUrl = nextEntry ? getPostUrl(nextEntry.id) : null
 const coverImage = getPostCoverImage(entry.id, entry.data.image)
 const ogImage = new URL(coverImage, Astro.url).href
 const formattedDate = formatMonoDate(entry.data.publishDate)
-const publishYear = entry.data.publishDate.getFullYear()
+const showInlineCover = Boolean(entry.data.image) || entry.id === 'frontend-testing'
+const tags = entry.data.tags ?? []
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -78,112 +74,11 @@ const structuredData = {
     />
   </Fragment>
 
-  <Header showReadingProgress />
+  <Header />
   <Main recordBackUrl={false} flush>
-    {/* Article Hero Band */}
-    <section class="w-full" data-pagefind-body>
-      <div class="wrapper">
-        <div class="flex flex-col gap-8 px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:flex-row lg:items-stretch lg:gap-12 lg:px-10 lg:pt-14 lg:pb-12">
-          <div class="flex min-w-0 flex-1 flex-col justify-between">
-            <div>
-              <div
-                data-pagefind-ignore
-                class="mb-5 flex flex-wrap items-center justify-between gap-4"
-              >
-                <BackButton className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
-                <span class="font-mono text-xs text-muted-foreground uppercase tabular-nums">
-                  // Article · {publishYear}
-                </span>
-              </div>
-
-              {entry.data.tags && entry.data.tags.length > 0 && (
-                <div class="mb-4 flex flex-wrap gap-2">
-                  {entry.data.tags.map((tag, idx) => (
-                    <span
-                      class:list={[
-                        'border border-border px-2.5 py-0.5 font-mono text-xs',
-                        idx === 0
-                          ? 'bg-muted/60 font-medium text-foreground'
-                          : 'bg-background text-muted-foreground',
-                      ]}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <h1 class="text-3xl leading-tight font-semibold tracking-tight text-pretty text-foreground md:text-4xl xl:text-[2.75rem]">
-                {entry.data.title}
-              </h1>
-            </div>
-
-            <div class="mt-8 flex flex-wrap items-center gap-5 border-t border-border pt-5 font-mono text-xs leading-none tracking-wide text-muted-foreground uppercase">
-              <span class="inline-flex items-center gap-1.5">
-                <Calendar className="size-3.5" aria-hidden="true" />
-                <time datetime={entry.data.publishDate.toISOString()} class="tabular-nums">
-                  {formattedDate}
-                </time>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <Clock className="size-3.5" aria-hidden="true" />
-                <span>{readingTime}</span>
-              </span>
-              <span class="tabular-nums">约 {approxWords} 字</span>
-            </div>
-          </div>
-
-          <div class="aspect-[1200/630] w-full shrink-0 overflow-hidden border border-border bg-muted lg:w-[440px] xl:w-[560px]">
-            <img
-              src={coverImage}
-              alt={entry.data.title}
-              class="h-full w-full object-cover"
-              decoding="async"
-            />
-          </div>
-        </div>
-
-        {/* Author & Actions Bar */}
-        <div
-          data-pagefind-ignore
-          class="flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-4 sm:px-8 lg:px-10"
-        >
-          <a
-            href={githubUrl ?? '/'}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-3.5 rounded-sm transition-opacity outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <span
-              aria-hidden="true"
-              class="inline-flex size-10 shrink-0 items-center justify-center border border-border bg-muted font-mono text-xs font-semibold tracking-wider text-foreground"
-            >
-              {authorInitials}
-            </span>
-            <div class="flex flex-col">
-              <span class="font-mono text-sm font-medium text-foreground">{site.meta.author}</span>
-              <span class="font-mono text-xs text-muted-foreground">
-                独立开发者 · 前端架构与工程效率
-              </span>
-            </div>
-          </a>
-
-          <div class="flex shrink-0 items-center gap-2">
-            <ShareButton
-              client:idle
-              url={new URL(postUrl, site.meta.url).href}
-              title={entry.data.title}
-              description={entry.data.description}
-              targets={share}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    {/* Article Body Band */}
-    <section class="w-full grow border-t border-border">
-      <div class="wrapper wrapper--ticks flex h-full flex-col lg:flex-row">
+    {/* Two-Column Editorial Reading Layout */}
+    <section class="w-full grow bg-background">
+      <div class="wrapper flex h-full flex-col lg:flex-row">
         <aside
           aria-label="文章目录"
           data-pagefind-ignore
@@ -194,102 +89,135 @@ const structuredData = {
           </div>
         </aside>
 
-        <article
-          class="slide-enter-content min-w-0 flex-1 px-5 py-10 sm:px-8 sm:py-12 lg:px-14 lg:py-14 xl:px-20"
-          data-pagefind-body
-        >
-          <div class="post-prose prose prose-base mx-auto max-w-3xl dark:prose-invert prose-headings:font-semibold prose-a:text-primary prose-a:underline-offset-4 hover:prose-a:text-primary/80">
-            <Content components={{ Callout, pre: MdxPre }} />
+        <article class="slide-enter-content min-w-0 flex-1" data-pagefind-body>
+          <div class="mx-auto max-w-3xl px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
+            {/* Clean Back Link (no bottom divider) */}
+            <div data-pagefind-ignore class="mb-8">
+              <a
+                href="/posts/"
+                class="group inline-flex items-center gap-1.5 rounded-sm font-mono text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <ArrowLeftIcon
+                  className="size-3.5 transition-transform group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+                <span>返回文章</span>
+              </a>
+            </div>
+
+            {/* Single-Column Centered Article Header */}
+            <header>
+              <h1 class="mb-6 text-3xl leading-tight font-semibold tracking-tight text-pretty text-foreground md:text-4xl lg:text-[2.125rem]">
+                {entry.data.title}
+              </h1>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 border-y border-border py-3.5">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground tabular-nums">
+                  <time datetime={entry.data.publishDate.toISOString()} class="text-foreground">
+                    {formattedDate}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>{readingTime}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>约 {approxWords} 字</span>
+                </div>
+
+                <div data-pagefind-ignore>
+                  <PostCopyActions
+                    client:idle
+                    url={fullUrl}
+                    markdownSourceId="post-markdown-source"
+                  />
+                </div>
+              </div>
+            </header>
+
+            {showInlineCover && (
+              <div class="mt-8" data-pagefind-ignore>
+                <PostFeaturedCover
+                  id={entry.id}
+                  title={entry.data.title}
+                  image={entry.data.image}
+                  tags={tags}
+                  readingTime={readingTime}
+                  formattedDate={formattedDate}
+                />
+              </div>
+            )}
+
+            <div class="post-prose prose prose-base mt-8 max-w-none sm:mt-10 dark:prose-invert prose-headings:font-semibold prose-a:text-primary prose-a:underline-offset-4 hover:prose-a:text-primary/80">
+              <Content components={{ Callout, pre: MdxPre }} />
+            </div>
           </div>
         </article>
       </div>
     </section>
 
-    {/* Author & Related Reading Band */}
-    <section class="w-full border-t border-border bg-muted/20" data-pagefind-ignore>
-      <div class="wrapper">
-        <div class="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-          <div class="flex flex-col justify-between gap-5 p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <p class="mb-3 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                // Author
-              </p>
-              <div class="flex items-center gap-3.5">
-                <span
-                  aria-hidden="true"
-                  class="inline-flex size-11 shrink-0 items-center justify-center border border-border bg-background font-mono text-xs font-semibold tracking-wider text-foreground"
-                >
-                  {authorInitials}
-                </span>
-                <div>
-                  <p class="font-mono text-sm font-semibold text-foreground">{site.meta.author}</p>
-                  <p class="text-xs text-muted-foreground">
-                    聚焦现代 Web 架构、前端工程化与开源工具链。
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              {site.meta.email && (
-                <a
-                  href={`mailto:${site.meta.email}`}
-                  class="inline-flex items-center border border-border bg-background px-3 py-1.5 font-mono text-xs font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  {site.meta.email}
-                </a>
-              )}
-              {githubUrl && (
-                <a
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center border border-border bg-background px-3 py-1.5 font-mono text-xs font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  GitHub ↗
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div class="p-6 sm:p-8 lg:col-span-7">
-            <p class="mb-4 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              // Related Reading · 相关文章
+    {/* Related Tags & Direct Share Band */}
+    <section class="w-full border-t border-border bg-muted/10" data-pagefind-ignore>
+      <div class="wrapper wrapper--ticks grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        {tags.length > 0 && (
+          <div class="flex flex-col gap-3 p-5 sm:p-8 lg:px-10">
+            <p
+              lang="en"
+              class="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase"
+            >
+              // Related Tags
             </p>
-            {relatedEntries.length > 0 ? (
-              <div class="divide-y divide-border border border-border bg-background">
-                {relatedEntries.map((related) => (
-                  <a
-                    href={getPostUrl(related.id)}
-                    class="group flex items-center justify-between gap-4 p-4 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    <div class="min-w-0">
-                      <p class="font-mono text-xs text-muted-foreground tabular-nums">
-                        {formatMonoDate(related.data.publishDate)}
-                        {related.data.tags && related.data.tags.length > 0
-                          ? ` · ${related.data.tags.slice(0, 2).join(' · ')}`
-                          : ''}
-                      </p>
-                      <p class="mt-1 truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary">
-                        {related.data.title}
-                      </p>
-                    </div>
-                    <span class="shrink-0 font-mono text-xs text-muted-foreground group-hover:text-foreground">
-                      阅读 →
-                    </span>
-                  </a>
-                ))}
-              </div>
-            ) : (
-              <p class="text-sm text-muted-foreground">暂无相关文章。</p>
-            )}
+            <div class="flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <span class="inline-flex h-8 items-center border border-border bg-background px-2.5 font-mono text-xs text-muted-foreground">
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+
+        {share.length > 0 && (
+          <div
+            class:list={[
+              'flex flex-col gap-3 p-5 sm:p-8 lg:px-10',
+              tags.length === 0 ? 'sm:col-span-2' : 'sm:items-end',
+            ]}
+          >
+            <p
+              lang="en"
+              class="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase"
+            >
+              // Share
+            </p>
+            <div class="flex flex-wrap gap-2 sm:justify-end">
+              {share.map((target) => {
+                const label = target.linkTitle
+                  .replace(/^分享到\s*/, '')
+                  .replace(/\s*\(Twitter\)$/, '')
+                return (
+                  <a
+                    href={generateShareUrl(
+                      target.name,
+                      fullUrl,
+                      entry.data.title,
+                      entry.data.description
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={target.linkTitle}
+                    class="inline-flex h-8 items-center gap-1.5 rounded-none border border-border bg-background px-3 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <SocialIcon name={target.name} className="size-3.5" />
+                    <span>{label}</span>
+                  </a>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </section>
 
-    {/* Prev / Next Pagination Band */}
-    <section class="w-full border-t border-border" data-pagefind-ignore>
+    {/* Prev / Next Article Switcher */}
+    <section class="w-full border-t border-border bg-background" data-pagefind-ignore>
       <div class="wrapper wrapper--ticks">
         <nav
           class="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0"
@@ -298,60 +226,87 @@ const structuredData = {
           {prevEntry ? (
             <a
               href={prevUrl}
-              class="group flex flex-col gap-2 p-5 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8"
+              class="group flex flex-col gap-2 p-5 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8 lg:px-10"
             >
-              <span class="flex items-center gap-1 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                <ChevronLeft className="size-3.5" aria-hidden="true" /> // Prev
+              <span class="flex items-center gap-1 font-mono text-xs font-medium text-muted-foreground">
+                <ChevronLeft className="size-3.5" aria-hidden="true" />
+                <span>上一篇</span>
               </span>
-              <span class="line-clamp-2 text-lg font-medium text-foreground transition-colors group-hover:text-primary">
+              <span class="line-clamp-2 text-base font-medium text-foreground transition-colors group-hover:text-primary">
                 {prevEntry.data.title}
               </span>
             </a>
           ) : (
-            <a
-              href="/posts/"
-              class="group flex flex-col items-start gap-2 p-5 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8"
-            >
-              <span class="flex items-center gap-1 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                <ChevronLeft className="size-3.5" aria-hidden="true" /> // Back to Index
+            <div class="flex flex-col gap-2 p-5 text-left text-muted-foreground/70 sm:p-8 lg:px-10">
+              <span class="flex items-center gap-1 font-mono text-xs font-medium">
+                <ChevronLeft className="size-3.5" aria-hidden="true" />
+                <span>上一篇</span>
               </span>
-              <span class="line-clamp-2 text-left text-lg font-medium text-foreground transition-colors group-hover:text-primary">
-                返回全部文章
-              </span>
-            </a>
+              <span class="text-sm">已是最早文章</span>
+            </div>
           )}
 
           {nextEntry ? (
             <a
               href={nextUrl}
-              class="group flex flex-col items-start gap-2 p-5 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:items-end sm:p-8 sm:text-right"
+              class="group flex flex-col items-start gap-2 p-5 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 sm:items-end sm:p-8 sm:text-right lg:px-10"
             >
-              <span class="flex items-center gap-1 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                // Next <ChevronRight className="size-3.5" aria-hidden="true" />
+              <span class="flex items-center gap-1 font-mono text-xs font-medium text-muted-foreground">
+                <span>下一篇</span>
+                <ChevronRight className="size-3.5" aria-hidden="true" />
               </span>
-              <span class="line-clamp-2 text-left text-lg font-medium text-foreground transition-colors group-hover:text-primary sm:text-right">
+              <span class="line-clamp-2 text-left text-base font-medium text-foreground transition-colors group-hover:text-primary sm:text-right">
                 {nextEntry.data.title}
               </span>
             </a>
           ) : (
-            <a
-              href="/posts/"
-              class="group flex flex-col items-start gap-2 p-5 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:items-end sm:p-8 sm:text-right"
-            >
-              <span class="flex items-center gap-1 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                // Back to Index <ChevronRight className="size-3.5" aria-hidden="true" />
+            <div class="flex flex-col items-start gap-2 p-5 text-left text-muted-foreground/70 sm:items-end sm:p-8 sm:text-right lg:px-10">
+              <span class="flex items-center gap-1 font-mono text-xs font-medium">
+                <span>下一篇</span>
+                <ChevronRight className="size-3.5" aria-hidden="true" />
               </span>
-              <span class="line-clamp-2 text-left text-lg font-medium text-foreground transition-colors group-hover:text-primary sm:text-right">
-                返回全部文章
-              </span>
-            </a>
+              <span class="text-sm">已是最新文章</span>
+            </div>
           )}
         </nav>
       </div>
     </section>
 
+    <script
+      type="application/json"
+      id="post-markdown-source"
+      is:inline
+      set:html={JSON.stringify({ markdown: entry.body ?? '' }).replace(/</g, '\\u003c')}
+    />
     {headings.length > 0 && <MobileTableOfContents headings={headings} client:idle />}
     <BackToTop />
   </Main>
   <Footer />
 </Layout>
+
+<script>
+  function addHeadingAnchors() {
+    const headings = document.querySelectorAll<HTMLHeadingElement>(
+      '.post-prose h2[id], .post-prose h3[id]'
+    )
+    headings.forEach((heading) => {
+      if (heading.querySelector('.heading-anchor')) return
+      const anchor = document.createElement('a')
+      anchor.href = `#${heading.id}`
+      anchor.className = 'heading-anchor'
+      anchor.setAttribute('data-pagefind-ignore', '')
+      anchor.setAttribute('aria-label', '链接到此章节')
+      anchor.setAttribute('title', '复制章节链接')
+      anchor.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>'
+      anchor.addEventListener('click', () => {
+        const url = `${window.location.origin}${window.location.pathname}#${heading.id}`
+        navigator.clipboard?.writeText(url).catch(() => {})
+      })
+      heading.appendChild(anchor)
+    })
+  }
+
+  addHeadingAnchors()
+  document.addEventListener('astro:page-load', addHeadingAnchors)
+</script>

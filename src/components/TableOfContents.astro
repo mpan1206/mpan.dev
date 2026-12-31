@@ -14,20 +14,9 @@ const filteredHeadings = headings.filter((heading) => heading.depth >= 2 && head
   class="slide-enter hidden-scrollbar max-h-[calc(100vh-8rem)] overflow-y-auto"
   style="--enter-stage: 3;"
 >
-  <div class="mb-5 border-b border-border pb-4">
-    <div class="mb-2 flex items-center justify-between font-mono text-xs text-muted-foreground">
-      <span class="uppercase">// On This Page</span>
-      <span id="toc-progress-percent" class="font-medium text-foreground tabular-nums">
-        0%
-      </span>
-    </div>
-    <div class="h-[2px] w-full bg-border">
-      <div
-        id="toc-progress-bar"
-        class="h-[2px] w-0 bg-foreground transition-[width] duration-100 ease-out"
-      ></div>
-    </div>
-  </div>
+  <p class="mb-4 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
+    // On This Page
+  </p>
 
   {filteredHeadings.length === 0 ? (
     <p class="text-sm text-muted-foreground">暂无目录</p>
@@ -59,8 +48,6 @@ const filteredHeadings = headings.filter((heading) => heading.depth >= 2 && head
 
 <script>
   let observer: IntersectionObserver | null = null
-  let scrollHandler: (() => void) | null = null
-  let rafId: number | null = null
 
   function moveMarker(activeLink: HTMLElement | null) {
     const marker = document.getElementById('toc-marker')
@@ -84,33 +71,9 @@ const filteredHeadings = headings.filter((heading) => heading.depth >= 2 && head
     moveMarker(target)
   }
 
-  function updateReadingProgress() {
-    const docEl = document.documentElement
-    const scrollable = Math.max(docEl.scrollHeight - window.innerHeight, 1)
-    const percent = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)))
-
-    const topTrack = document.getElementById('reading-progress-track')
-    const topBar = document.getElementById('reading-progress-bar')
-    const tocPercent = document.getElementById('toc-progress-percent')
-    const tocBar = document.getElementById('toc-progress-bar')
-
-    if (topTrack) topTrack.setAttribute('aria-valuenow', String(percent))
-    if (topBar) topBar.style.width = `${percent}%`
-    if (tocPercent) tocPercent.textContent = `${percent}%`
-    if (tocBar) tocBar.style.width = `${percent}%`
-  }
-
   function cleanupToc() {
     observer?.disconnect()
     observer = null
-    if (scrollHandler) {
-      window.removeEventListener('scroll', scrollHandler)
-      scrollHandler = null
-    }
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId)
-      rafId = null
-    }
   }
 
   function setupTocObserver() {
@@ -147,17 +110,6 @@ const filteredHeadings = headings.filter((heading) => heading.depth >= 2 && head
 
       headings.forEach((heading) => observer!.observe(heading))
     }
-
-    scrollHandler = () => {
-      if (rafId !== null) return
-      rafId = window.requestAnimationFrame(() => {
-        updateReadingProgress()
-        rafId = null
-      })
-    }
-
-    updateReadingProgress()
-    window.addEventListener('scroll', scrollHandler, { passive: true })
   }
 
   setupTocObserver()

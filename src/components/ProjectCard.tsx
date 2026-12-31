@@ -69,146 +69,140 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   )
 
   return (
-    <article className="group flex h-full flex-col bg-background transition-colors hover:bg-muted/60">
-      <div className="border-b border-border p-5 pb-0 sm:p-6 sm:pb-0">
-        <div className="mb-5">
-          {primaryLink ? (
-            <a
-              href={primaryLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-hidden
-              tabIndex={-1}
-              className="block"
-            >
-              {cover}
-            </a>
-          ) : (
-            cover
-          )}
-        </div>
+    <article className="group flex h-full flex-col bg-background p-5 transition-colors hover:bg-muted/60 sm:p-6">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          // {category ? CATEGORY_LABELS[category] || category : 'Project'}
+        </span>
+
+        {statusInfo && (
+          <div className="inline-flex items-center gap-1.5 border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground">
+            <span className={`size-1.5 rounded-full ${statusInfo.dotClass}`} aria-hidden="true" />
+            <span>{statusInfo.text}</span>
+          </div>
+        )}
       </div>
 
-      <div className="flex grow flex-col p-5 sm:p-6">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <span className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            // {category ? CATEGORY_LABELS[category] || category : 'Project'}
-          </span>
+      {primaryLink ? (
+        <a
+          href={primaryLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-4 inline-block w-fit rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <h2 className="text-xl font-medium tracking-tight text-foreground transition-colors hover:text-primary">
+            {title}
+          </h2>
+        </a>
+      ) : (
+        <h2 className="mb-4 text-xl font-medium tracking-tight text-foreground">{title}</h2>
+      )}
 
-          {statusInfo && (
-            <div className="inline-flex items-center gap-1.5 border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground">
-              <span className={`size-1.5 rounded-full ${statusInfo.dotClass}`} aria-hidden="true" />
-              <span>{statusInfo.text}</span>
-            </div>
-          )}
-        </div>
-
+      <div className="mb-4">
         {primaryLink ? (
           <a
             href={primaryLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-hidden
+            tabIndex={-1}
+            className="block"
           >
-            <h2 className="text-xl font-medium tracking-tight text-foreground transition-colors hover:text-primary">
-              {title}
-            </h2>
+            {cover}
           </a>
         ) : (
-          <h2 className="text-xl font-medium tracking-tight text-foreground">{title}</h2>
+          cover
         )}
+      </div>
 
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-          {description}
-        </p>
+      <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
 
-        {highlights && highlights.length > 0 && (
-          <ul className="mt-4 space-y-1.5 border border-border bg-muted/30 p-3 text-xs text-foreground">
-            {highlights.slice(0, 2).map((highlight) => (
-              <li key={highlight} className="line-clamp-2 leading-snug">
-                • {highlight}
-              </li>
-            ))}
-          </ul>
-        )}
+      {highlights && highlights.length > 0 && (
+        <ul className="mt-4 space-y-1.5 border border-border bg-muted/30 p-3 text-xs text-foreground">
+          {highlights.slice(0, 2).map((highlight) => (
+            <li key={highlight} className="line-clamp-2 leading-snug">
+              • {highlight}
+            </li>
+          ))}
+        </ul>
+      )}
 
-        {tags && tags.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground"
-              >
-                {tag}
+      {tags && tags.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-auto pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 font-mono text-xs text-muted-foreground">
+          <div className="flex items-center gap-3">
+            {isoString && (
+              <time dateTime={isoString} className="tabular-nums">
+                {formattedDate}
+              </time>
+            )}
+            {language && (
+              <span className="inline-flex items-center gap-1.5 text-foreground" title="主要语言">
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: languageColors[language] || 'currentColor' }}
+                  aria-hidden="true"
+                />
+                {language}
               </span>
-            ))}
+            )}
+            {license && (
+              <span className="inline-flex items-center gap-1" title="开源协议">
+                <Scale className="size-3.5" aria-hidden="true" />
+                {license}
+              </span>
+            )}
           </div>
-        )}
 
-        <div className="mt-auto pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 font-mono text-xs text-muted-foreground">
-            <div className="flex items-center gap-3">
-              {isoString && (
-                <time dateTime={isoString} className="tabular-nums">
-                  {formattedDate}
-                </time>
-              )}
-              {language && (
-                <span className="inline-flex items-center gap-1.5 text-foreground" title="主要语言">
-                  <span
-                    className="size-2 rounded-full"
-                    style={{ backgroundColor: languageColors[language] || 'currentColor' }}
-                    aria-hidden="true"
-                  />
-                  {language}
-                </span>
-              )}
-              {license && (
-                <span className="inline-flex items-center gap-1" title="开源协议">
-                  <Scale className="size-3.5" aria-hidden="true" />
-                  {license}
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              {demoUrl && (
-                <a
-                  href={demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${title} 在线演示`}
-                  className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span>体验</span>
-                  <ArrowUpRight className="size-3" aria-hidden="true" />
-                </a>
-              )}
-              {npmUrl && (
-                <a
-                  href={npmUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${title} NPM 包`}
-                  className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span>NPM</span>
-                  <ArrowUpRight className="size-3" aria-hidden="true" />
-                </a>
-              )}
-              {githubUrl && (
-                <a
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${title} GitHub 仓库`}
-                  className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span>源码</span>
-                  <ArrowUpRight className="size-3" aria-hidden="true" />
-                </a>
-              )}
-            </div>
+          <div className="flex items-center gap-2">
+            {demoUrl && (
+              <a
+                href={demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${title} 在线演示`}
+                className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span>体验</span>
+                <ArrowUpRight className="size-3" aria-hidden="true" />
+              </a>
+            )}
+            {npmUrl && (
+              <a
+                href={npmUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${title} NPM 包`}
+                className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span>NPM</span>
+                <ArrowUpRight className="size-3" aria-hidden="true" />
+              </a>
+            )}
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${title} GitHub 仓库`}
+                className="inline-flex items-center gap-1 border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors outline-none hover:bg-muted hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span>源码</span>
+                <ArrowUpRight className="size-3" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>

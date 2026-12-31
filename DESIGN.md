@@ -95,16 +95,16 @@ spacing:
 
 # Design System: mpan.dev
 
-Authoritative design system specification extracted from `src/styles/` (`theme.css`, `global.css`, `components.css`, `animations.css`, `utilities.css`), `components.json`, and core Astro/React components. Site language: `zh-CN` (with English monospace eyebrows and display greeting). Theme toggle uses the `.dark` class on `<html>` (no `prefers-color-scheme` CSS media query fallback).
+Authoritative design system specification extracted from `src/styles/` (`theme.css`, `global.css`, `components.css`, `animations.css`, `utilities.css`), `components.json`, and current Astro/React components. Site language: `zh-CN` (with English monospace eyebrows and display greeting). Theme toggle uses the `.dark` class on `<html>` (no `prefers-color-scheme` CSS media query fallback).
 
 ## 1. Visual Theme & Atmosphere
 
 **Architectural wireframe minimalism**, inspired by VoidZero and shadcn/ui `base-nova` (`neutral` base palette).
 
 - **Surfaces & Temperature**: Pure neutral zero-chroma grayscale — stark **Pure White (`#ffffff`)** canvas in light mode and **Carbon Black (`#0a0a0a`)** in dark mode. No warm beige or cool blue cast in structural surfaces.
-- **Density & Framing**: Editorial, breathable vertical bands framed by continuous `1px` left/right outer rails (`.wrapper`) capped at `90rem` (`1440px`), intersected by full-bleed `1px` horizontal rules and `5px` triangular corner ticks (`.wrapper--ticks`, `.wrapper--ticks-bottom`, `.tick-left`, `.tick-right`).
-- **Elevation Philosophy**: Completely flat. Hierarchy comes from hairline borders (`1px`), `gap-px bg-border` grid seams, subtle hover surface shifts (`hover:bg-muted/60`), and `focus-visible` outer rings — never drop shadows.
-- **Controlled Color Punctuation**: Color is reserved strictly for (1) the violet-indigo display text gradient (`.vz-shine-text`) on the homepage hero `<h1>`, (2) MDX `Callout` semantic accents, (3) subtle status indicator dots (active emerald, contributing indigo, other amber), (4) destructive states, and (5) programming language/brand icon colors.
+- **Density & Framing**: Editorial, breathable vertical bands framed inside `.wrapper` (`max-width: min(90rem, calc(100vw - 2rem))`, continuous `1px` left/right rails at `>= 48rem`), with contained `1px` horizontal borders and `5px` triangular corner ticks (`.wrapper--ticks` top border/ticks, `.wrapper--ticks-bottom` bottom border/ticks). Horizontal dividers do **not** bleed past the outer `.wrapper` rails.
+- **Elevation Philosophy**: Completely flat. Hierarchy comes from hairline borders (`1px`), `gap-px bg-border` seams inside sparse wireframe grids (homepage projects & experience, `/posts/` 2-column grid), explicit spaced `border border-border` cards on `/projects/`, subtle hover surface shifts (`hover:bg-muted/50` or `hover:bg-muted/60`), and `focus-visible` outer rings — never drop shadows.
+- **Controlled Color Punctuation**: Color is reserved strictly for (1) the violet-indigo display text gradient (`.vz-shine-text`) on the homepage hero `<h1>`, (2) MDX `Callout` semantic accents, (3) subtle status indicator dots (active emerald, contributing indigo, other amber), (4) destructive states, and (5) programming language color dots.
 
 ## 2. Color Palette & Roles
 
@@ -114,12 +114,12 @@ All tokens are authored in `oklch` in `src/styles/theme.css` for uniform percept
 
 | Token                                  | Light (OKLCH / Hex)            | Dark (OKLCH / Hex)             | Role                                                                         |
 | :------------------------------------- | :----------------------------- | :----------------------------- | :--------------------------------------------------------------------------- |
-| `--background`                         | `oklch(1 0 0)` / `#ffffff`     | `oklch(0.145 0 0)` / `#0a0a0a` | Root page canvas, sticky header, footer, grid cells                          |
-| `--card`                               | `oklch(1 0 0)` / `#ffffff`     | `oklch(0.205 0 0)` / `#171717` | Card & panel surface (slightly lifted in dark mode)                          |
+| `--background`                         | `oklch(1 0 0)` / `#ffffff`     | `oklch(0.145 0 0)` / `#0a0a0a` | Root page canvas, sticky header, footer, cards, grid cells                   |
+| `--card`                               | `oklch(1 0 0)` / `#ffffff`     | `oklch(0.205 0 0)` / `#171717` | Reserved card token (slightly lifted in dark mode)                           |
 | `--popover`                            | `oklch(1 0 0)` / `#ffffff`     | `oklch(0.205 0 0)` / `#171717` | Dropdown menus, popovers, dialogs                                            |
-| `--secondary` / `--muted` / `--accent` | `oklch(0.97 0 0)` / `#f5f5f5`  | `oklch(0.269 0 0)` / `#262626` | Hover fills (`hover:bg-muted/60`), image placeholders, subtle tag chips      |
+| `--secondary` / `--muted` / `--accent` | `oklch(0.97 0 0)` / `#f5f5f5`  | `oklch(0.269 0 0)` / `#262626` | Hover fills (`hover:bg-muted/60`), subtle panels, tag chips                  |
 | `--border`                             | `oklch(0.922 0 0)` / `#e5e5e5` | `oklch(1 0 0 / 10%)`           | Structural wireframe rails, corner ticks, grid seams (`bg-border`), dividers |
-| `--input`                              | `oklch(0.922 0 0)` / `#e5e5e5` | `oklch(1 0 0 / 15%)`           | Input borders, dark-mode outline button borders                              |
+| `--input`                              | `oklch(0.922 0 0)` / `#e5e5e5` | `oklch(1 0 0 / 15%)`           | Input borders, dark-mode outline button borders, code block frame            |
 | `--sidebar`                            | `oklch(0.985 0 0)` / `#fafafa` | `oklch(0.205 0 0)` / `#171717` | Reserved sidebar surface token                                               |
 
 ### Accent & Interactive
@@ -130,7 +130,7 @@ All tokens are authored in `oklch` in `src/styles/theme.css` for uniform percept
 | `--primary-foreground`         | `oklch(0.985 0 0)` / `#fafafa`                    | `oklch(0.205 0 0)` / `#171717`                    | Text on primary surfaces                                    |
 | `--ring`                       | `oklch(0.708 0 0)` / `#a1a1a1`                    | `oklch(0.556 0 0)` / `#737373`                    | Keyboard `focus-visible` outline rings (`ring-ring/50`)     |
 | `--sidebar-primary`            | `oklch(0.205 0 0)` / `#171717`                    | `oklch(0.488 0.243 264.376)` / `#1447e6`          | Reserved sidebar primary token                              |
-| `.vz-shine-text` (Hero `<h1>`) | `#0a0a0a → #6d28d9 → #7c3aed → #4f46e5 → #0a0a0a` | `#fafafa → #a78bfa → #c4b5fd → #818cf8 → #fafafa` | `110deg` clipped text gradient spanning 34%–72% of headline |
+| `.vz-shine-text` (Hero `<h1>`) | `#0a0a0a → #6d28d9 → #7c3aed → #4f46e5 → #0a0a0a` | `#fafafa → #a78bfa → #c4b5fd → #818cf8 → #fafafa` | `110deg` static clipped text gradient across hero headline  |
 
 ### Typography & Text Hierarchy
 
@@ -142,83 +142,97 @@ All tokens are authored in `oklch` in `src/styles/theme.css` for uniform percept
 
 ### Functional States
 
-| Token / Role               | Light (OKLCH / Hex)                                                          | Dark (OKLCH / Hex)                           | Usage                                                                  |
-| :------------------------- | :--------------------------------------------------------------------------- | :------------------------------------------- | :--------------------------------------------------------------------- |
-| `--destructive`            | `oklch(0.577 0.245 27.325)` / `#e7000b`                                      | `oklch(0.704 0.191 22.216)` / `#ff6467`      | Destructive actions, invalid field rings                               |
-| `--callout-info`           | `oklch(0.6 0.18 240)` / `#0089df`                                            | `oklch(0.7 0.15 240)` / `#26a9f1`            | Info callout left bar, icon, `/10` tinted fill                         |
-| `--callout-warning`        | `oklch(0.75 0.18 75)` / `#ef9900`                                            | `oklch(0.8 0.15 75)` / `#f5ae39`             | Warning callout left bar, icon, `/10` tinted fill                      |
-| `--callout-danger`         | `oklch(0.577 0.245 27.325)` / `#e7000b`                                      | `oklch(0.704 0.191 22.216)` / `#ff6467`      | Danger callout left bar, icon, `/10` tinted fill                       |
-| `--callout-tip`            | `oklch(0.65 0.2 300)` / `#a46bf5`                                            | `oklch(0.75 0.15 300)` / `#bd96fe`           | Tip callout left bar, icon, `/10` tinted fill                          |
-| `--callout-success`        | `oklch(0.65 0.18 155)` / `#00ad5b`                                           | `oklch(0.75 0.15 155)` / `#4ec983`           | Success callout left bar, icon, `/10` tinted fill                      |
-| Project & role status dots | Emerald (`bg-emerald-500`), Indigo (`bg-indigo-500`), Amber (`bg-amber-500`) | Same (`emerald-400` text on `CURRENT` badge) | Active/Current (pulsing on timeline), Contributing/WIP, Other/Archived |
-| Chart palette              | `--chart-1` `#d4d4d4` → `--chart-5` `#262626`                                | Monochrome ramp                              | Reserved chart series tokens (`oklch(0.87)` to `0.269`)                |
+| Token / Role        | Light (OKLCH / Hex)                                                          | Dark (OKLCH / Hex)                      | Usage                                                  |
+| :------------------ | :--------------------------------------------------------------------------- | :-------------------------------------- | :----------------------------------------------------- |
+| `--destructive`     | `oklch(0.577 0.245 27.325)` / `#e7000b`                                      | `oklch(0.704 0.191 22.216)` / `#ff6467` | Destructive actions, invalid field rings               |
+| `--callout-info`    | `oklch(0.6 0.18 240)` / `#0089df`                                            | `oklch(0.7 0.15 240)` / `#26a9f1`       | Info callout left bar, icon, `/10` tinted fill         |
+| `--callout-warning` | `oklch(0.75 0.18 75)` / `#ef9900`                                            | `oklch(0.8 0.15 75)` / `#f5ae39`        | Warning callout left bar, icon, `/10` tinted fill      |
+| `--callout-danger`  | `oklch(0.577 0.245 27.325)` / `#e7000b`                                      | `oklch(0.704 0.191 22.216)` / `#ff6467` | Danger callout left bar, icon, `/10` tinted fill       |
+| `--callout-tip`     | `oklch(0.65 0.2 300)` / `#a46bf5`                                            | `oklch(0.75 0.15 300)` / `#bd96fe`      | Tip callout left bar, icon, `/10` tinted fill          |
+| `--callout-success` | `oklch(0.65 0.18 155)` / `#00ad5b`                                           | `oklch(0.75 0.15 155)` / `#4ec983`      | Success callout left bar, icon, `/10` tinted fill      |
+| Project status dots | Emerald (`bg-emerald-500`), Indigo (`bg-indigo-500`), Amber (`bg-amber-500`) | Same                                    | Static dot for Active, Contributing/WIP, Other/Archive |
+| Chart palette       | `--chart-1` `#d4d4d4` → `--chart-5` `#262626`                                | Monochrome ramp                         | Reserved chart series tokens (`oklch(0.87)`–`0.269`)   |
 
 ## 3. Typography Rules
 
 - **Primary Sans & Headings (`--font-sans`, `--font-heading`)**: `'Inter Variable', sans-serif` (loaded via `@fontsource-variable/inter`), with `-webkit-font-smoothing: antialiased` and `text-rendering: optimizeLegibility`. Chinese copy (`zh-CN`) falls back cleanly to system CJK sans-serif.
 - **Technical Monospace (`font-mono`)**: Tailwind default monospace stack — deliberately paired with Inter for developer-editorial cues: `// SECTION` eyebrows, dates (`YYYY-MM-DD` / `YYYY-MM`), reading times, counters (`09 DOMAINS`, `04 PROJECTS`), tag chips, hero CTA labels, filter toggles, and footer copyright bar.
 
-| Role                          | Font                             | Size                                             | Weight                  | Line Height / Tracking                           |
-| :---------------------------- | :------------------------------- | :----------------------------------------------- | :---------------------- | :----------------------------------------------- |
-| Hero Display (`<h1>` home)    | Sans + `.vz-shine-text`          | `2.25rem` → `3rem` (`sm`) → `3.75rem` (`lg`)     | `600` (`semibold`)      | `tracking-tight`, `text-balance`                 |
-| Article Hero (`<h1>` post)    | Sans                             | `1.875rem` → `2.25rem` (`md`) → `2.75rem` (`xl`) | `600`                   | `leading-tight`, `tracking-tight`, `text-pretty` |
-| Page Title (`<h1>` listing)   | Sans                             | `1.875rem` → `2.25rem` (`md`)                    | `600`                   | `tracking-tight`                                 |
-| Featured Post Lead (`<h2>`)   | Sans                             | `1.5rem` → `1.875rem` (`md`)                     | `500` (`medium`)        | `leading-tight`, `tracking-tight`                |
-| Section Heading (`<h2>`)      | Sans                             | `1.5rem` → `1.875rem` (`md`)                     | `500`                   | `tracking-tight`                                 |
-| Card Title (`<h3>` / `<h2>`)  | Sans                             | `1.125rem`–`1.25rem`                             | `500`–`600`             | `leading-snug` / `tracking-tight`                |
-| Body / Lead Copy              | Sans                             | `0.875rem`–`1.125rem` (`base`–`lg`)              | `400`–`500`             | `leading-relaxed`                                |
-| Article Prose (`.post-prose`) | Sans (`@tailwindcss/typography`) | `1rem` (`prose-base`, `max-w-3xl`)               | `400` (`headings: 600`) | Editorial prose scale                            |
-| Eyebrow (`// LABEL`)          | Mono, uppercase                  | `0.6875rem`–`0.75rem` (`11px`–`12px`)            | `500`                   | `tracking-wide` to `tracking-widest`             |
-| Tag Chips / Status / Counts   | Mono                             | `0.625rem`–`0.75rem` (`10px`–`12px`)             | `400`–`500`             | `tabular-nums` for periods/counts                |
+| Role                          | Font                             | Size                                              | Weight             | Line Height / Tracking               |
+| :---------------------------- | :------------------------------- | :------------------------------------------------ | :----------------- | :----------------------------------- |
+| Hero Display (`<h1>` home)    | Sans + `.vz-shine-text`          | `2.25rem` → `3rem` (`sm`) → `3.75rem` (`lg`)      | `600` (`semibold`) | `tracking-tight`, `text-balance`     |
+| Article Hero (`<h1>` post)    | Sans                             | `1.875rem` → `2.25rem` (`md`) → `2.125rem` (`lg`) | `600`              | `leading-tight`, `text-pretty`       |
+| Page Title (`<h1>` listing)   | Sans                             | `1.875rem` → `2.25rem` (`md`)                     | `600`              | `tracking-tight`                     |
+| Featured Post Lead (`<h3>`)   | Sans                             | `1.5rem` → `1.75rem` (`lg`)                       | `600`              | `leading-snug`, `tracking-tight`     |
+| Section Heading (`<h2>`)      | Sans                             | `1.5rem` → `1.875rem` (`md`)                      | `500` (`medium`)   | `tracking-tight`                     |
+| Card Title (`<h3>` / `<h2>`)  | Sans                             | `1.125rem`–`1.25rem`                              | `500`–`600`        | `leading-snug` / `tracking-tight`    |
+| Body / Lead Copy              | Sans                             | `0.875rem`–`1.125rem` (`sm`–`lg`)                 | `400`–`500`        | `leading-relaxed`                    |
+| Article Prose (`.post-prose`) | Sans (`@tailwindcss/typography`) | `1rem` (`prose-base`, `max-w-3xl`)                | `400` (`h*: 600`)  | Editorial prose scale                |
+| Eyebrow (`// LABEL`)          | Mono, uppercase                  | `0.75rem` (`12px`)                                | `500`              | `tracking-wide` to `tracking-widest` |
+| Tag Chips / Status / Counts   | Mono                             | `0.75rem` (`12px`)                                | `400`–`500`        | `tabular-nums` for dates/counts      |
 
 ## 4. Component Stylings
 
 ### Core Primitives (`shadcn/ui` `base-nova`, `@base-ui/react`)
 
 - **Buttons (`src/components/ui/button.tsx`)**: Managed via `cva`, `rounded-lg` (`0.625rem`), `text-sm font-medium`, `focus-visible:ring-3 focus-visible:ring-ring/50`, `active:translate-y-px`, `disabled:opacity-50`.
-  - Variants: `default` (primary fill, `hover:bg-primary/80`), `outline` (`border-border`, dark `bg-input/30`), `secondary` (`bg-secondary` + `color-mix` hover), `ghost` (`hover:bg-muted`), `destructive` (`bg-destructive/10 text-destructive`), `link` (`underline-offset-4`).
+  - Variants: `default`, `outline`, `secondary`, `ghost`, `destructive`, `link`.
   - Sizes: `default` (`h-8`), `xs` (`h-6`), `sm` (`h-7`), `lg` (`h-9`), `icon` (`size-8`), `icon-xs` (`size-6`), `icon-sm` (`size-7`), `icon-lg` (`size-9`).
-- **Hero CTAs (`src/pages/index.astro`)**: Architectural sharp override — `rounded-none`, `1px` border (`border-primary` filled / `border-border` outlined), `px-5 py-2.5`, `font-mono text-xs font-medium tracking-wide`.
-- **Badges (`src/components/ui/badge.tsx`)**: Pill `rounded-4xl`, `h-5 px-2 text-xs font-medium`, same 6 variants as Button. Count badges inside project filters override to `rounded-none h-4 min-w-4 px-1 font-mono text-[10px]`.
-- **Category Filter ToggleGroup (`ProjectList.tsx`)**: `variant="outline" size="sm"`, `rounded-none font-mono text-xs`, paired with `// CATEGORIES` eyebrow on the left and `04 PROJECTS` counter on the right.
+- **Architectural Controls**: Hero CTAs, category filters, archive search trigger, tag chips, copy buttons, share links, and 404 CTAs override to sharp `rounded-none`, `1px` border (`border-primary` filled / `border-border` outlined), and `font-mono text-xs`.
+- **Badges (`src/components/ui/badge.tsx`)**: Pill `rounded-4xl` by default; count badges inside project category toggles override to `rounded-none h-4 min-w-4 px-1 font-mono text-xs tabular-nums`.
 - **Callout / Admonition (`Callout.tsx`)**: Built on `Alert` — `not-prose my-6 gap-x-3 rounded-none rounded-r-lg border-0 border-l-4 p-4`, `size-5` Lucide icon (`Info`, `AlertTriangle`, `AlertOctagon`, `Lightbulb`, `CheckCircle2`), semantic `border-l-callout-* bg-callout-*/10` fill.
+- **CodeBlock (`src/components/ui/code-block.tsx`, `MdxPre.astro`)**: `rounded-lg border border-input dark:bg-input/30`, build-time Shiki tokens (`github-light` / `github-dark`, toggled by `.dark`), optional header title, and hover/focus-revealed copy button hydrated via `CodeBlockCopyIsland.astro`.
 
 ### Navigation & Shell
 
-- **Header (`Header.astro`)**: Sticky `top-0 z-50`, `bg-background border-b border-border`, `.wrapper.wrapper--ticks-bottom`, `px-5 py-4 sm:px-8 sm:py-5`. Light/dark logo image swap (`h-9 sm:h-10`), `ghost` nav links (`text-base font-medium`), social icons, `SearchTrigger` (`⌘K` / `Ctrl+K`), `ThemeToggle`, and `MobileMenu` below `md` (`768px`).
-- **Footer (`Footer.tsx`)**: `border-t border-border bg-background`, `.wrapper.wrapper--ticks`. 3-column directory band (`// BUILT WITH`, `// NAVIGATION`, `// CONNECT`, `grid-cols-1 md:grid-cols-[1.2fr_0.5fr_1.2fr] lg:grid-cols-[2fr_1fr_3fr]`), separated by a `border-t` copyright bar (`font-mono text-xs text-muted-foreground`, `CC BY-NC-SA 4.0`).
+- **Header (`Header.astro`)**: Sticky `top-0 z-50 bg-background`, containing `.wrapper.wrapper--ticks-bottom` (`px-5 py-4 sm:px-8 sm:py-5`). Light/dark logo swap (`h-9 sm:h-10`), `ghost` nav links (`首页`, `文章`, `项目`) with `.nav-active-link` bottom indicator (`1px` foreground rule + `bg-muted`), navbar social icons (`GitHub`, `RSS`), `ThemeToggle`, and `MobileMenu` sheet below `md` (`768px`).
+- **Footer (`Footer.tsx`)**: `bg-background` containing `.wrapper.wrapper--ticks`. 3-column directory band (`// Built With`, `// Navigation`, `// Connect`, `grid-cols-1 md:grid-cols-[1.2fr_0.5fr_1.2fr] lg:grid-cols-[2fr_1fr_3fr]`) and a `border-t border-border` **centered** copyright bar (`2026 © MPan · CC BY-NC-SA 4.0`, `font-mono text-xs text-muted-foreground`).
 
-### Domain Components
+### Page Sections & Domain Components
 
-- **PostCard (`PostCard.tsx`)**: Full-row link divided by `divide-y divide-border`, `hover:bg-muted/60`, `p-5 sm:p-8`. On `md+`: horizontal flex with `320px` `aspect-[2/1]` bordered thumbnail left, middle column (`// EYEBROW`, `title`, 2-line description, sharp `border border-border bg-background px-2 py-0.5 font-mono text-[11px]` tags), right-aligned `w-28` date & reading time column. On `/posts/`, the top band uses a 3-column featured split (`md:col-span-2` lead + stacked right column of 2 secondary posts).
-- **ProjectCard (`ProjectCard.tsx`)**: Sits inside a `gap-px bg-border` 3-column wireframe grid (`md:grid-cols-2 lg:grid-cols-3`), `hover:bg-muted/60`. Features `aspect-[2/1]` bordered cover image, `// CATEGORY` eyebrow + status dot chip (`rounded-none`), highlights panel (`border border-border bg-muted/30 p-3 text-xs` with `Sparkles` icon), sharp mono tag chips, and bottom metadata bar (`YYYY-MM`, GitHub language color dot, license, and bordered `体验`/`NPM`/`源码` action links).
-- **Skills Logo Grid (`index.astro`)**: `lg:grid-cols-3 gap-px bg-border` domains; each domain holds a `grid-cols-2 sm:grid-cols-3 gap-2.5` grid of `rounded-lg border border-border px-2 py-3.5` tiles with `size-6` colored brand icons and truncated `font-mono text-xs` labels.
-- **Experience Timeline (`index.astro`)**: Left vertical `border-l border-border` rail (`pl-7 sm:pl-9`), circular nodes (current role uses emerald pulsing `.vz-status-dot` with `ring-4 ring-background`), `tabular-nums` period chip, optional `CURRENT` badge, and `rounded-lg border border-border p-5 sm:p-6` role cards.
-- **Article Prose (`PostLayout.astro`, `components.css`)**: 2-column hero (`1200/630` cover right), author & share toolbar (`border-t`), sticky left TOC sidebar (`lg:w-64 xl:w-72 border-r`), centered `max-w-3xl` `.post-prose` where `<h2>` gets a top hairline divider and `<blockquote>` uses top/bottom hairline rules (no left bar, no italic), collapsing redundant adjacent dividers (`hr + h2`, `blockquote + h2`). Includes build-time Rehype Mermaid SVGs (`theme: 'neutral'`) and Expressive Code (`github-light` / `github-dark`).
-- **Empty & 404 States**: Sharp `rounded-none border border-dashed border-border py-16` empty container inside `ProjectList`; minimal hairline-banded `404` page with quick-links to `/posts/` and `/projects/`.
+- **Homepage (`src/pages/index.astro`)**: Five wireframe bands inside `.wrapper`:
+  1. **Split Hero**: `lg:col-span-8` greeting (`Hey! I’m Min Pan` with `.vz-shine-text`), intro copy, and sharp CTAs (`联系合作`, `浏览项目`, `阅读文章`) paired with `lg:col-span-4` `bg-muted/30` column (`// Snapshot` 2×2 counters + `// Current Focus` and GitHub link).
+  2. **Featured Projects (`2×2`)**: Sparse `grid-cols-1 gap-px bg-border lg:grid-cols-2` wireframe grid (eyebrow/date, status dot chip, title, 2-line description, footer meta + links).
+  3. **Featured Writing**: 3-row list (`divide-y divide-border`), 12-column row (`date` / `title` / `tag · readingTime`).
+  4. **Technical Index**: 5-row compact index (`divide-y divide-border`), grouping `skillDomains` from `src/data/skills.ts` (`label` / `items.join(' · ')`).
+  5. **Work Experience Summary**: 2-column `gap-px bg-border lg:grid-cols-2` grid reading from `src/data/experiences.ts` (`period` chip, optional location, role `@ company`, top 2 bullet highlights).
+- **Posts Archive (`PostArchive.tsx`, `PostCard.tsx`, `PostFeaturedCover.tsx`)**:
+  - Header band with `// Writing · XX Articles` eyebrow, title, category `DropdownMenu` filter (`全部分类`, `测试与工程化`, `架构与框架`), and `搜索 ⌘K` button (dispatches `mpan:open-search` to `<Search client:idle hideTrigger />`).
+  - Asymmetric featured hero (`lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]`), unified hover fill, pairing article metadata on the left with `PostFeaturedCover` on the right (frontmatter `image` if provided, bespoke inline SVG for `frontend-testing`, or sharp wireframe fallback).
+  - 2-column text-only editorial grid (`grid-cols-1 gap-px bg-border md:grid-cols-2`, spanning odd last item across 2 columns). Each `PostCard` uses generous padding (`p-5 sm:p-8 lg:p-10`).
+- **Projects Listing (`ProjectList.tsx`, `ProjectCard.tsx`, `ProjectCover.tsx`)**:
+  - Category filter toolbar (`// Categories` + `ToggleGroup` with count badges).
+  - **Spaced 2-column bordered card grid** (`grid-cols-1 gap-6 p-5 sm:p-8 lg:grid-cols-2 lg:gap-8 lg:p-10`): each project sits in its own `border border-border bg-background hover:border-foreground/25 hover:bg-muted/60` frame so dense internal wireframe boxes stay visually distinct from neighboring projects on desktop and mobile.
+  - Inside `ProjectCard`: header (`// Category`, status dot badge) and title placed _above_ the pure CSS/HTML `aspect-[2/1]` `ProjectCover`, followed by 2-line description, bordered `highlights` list (`•` bullets), sharp mono tags, and `border-t` metadata/action bar (`YYYY-MM`, language dot, license, `体验`/`NPM`/`源码`).
+- **Article Reading Page (`PostLayout.astro`, `components.css`)**:
+  - 2-column layout inside `.wrapper`: sticky left `TableOfContents` sidebar (`hidden lg:block lg:w-64 xl:w-72 border-r`, `h2` + `h3` with animated `#toc-marker`) + centered `max-w-3xl` article column.
+  - Single-column article header: clean back link (`返回文章`), title, `border-y` meta row (`date · readingTime · approxWords`) with `PostCopyActions` (`复制链接`, `复制 Markdown`).
+  - Optional inline `PostFeaturedCover` when frontmatter `image` is present, followed by `.post-prose` (`<h2>` top hairline divider, `<blockquote>` top/bottom hairline rules, duplicate divider collapsing via `hr + h2` / `blockquote + h2`, hover heading anchors on `lg+`), build-time Rehype Mermaid SVGs (`theme: 'neutral'`), and Shiki `CodeBlock`s.
+  - Bottom `// Related Tags` & `// Share` band, Prev/Next switcher band, `MobileTableOfContents` bottom sheet (`< lg`), and `BackToTop` circular scroll-progress ring button.
+- **Empty & 404 States**: Sharp `rounded-none border border-dashed border-border py-16` `Empty` container inside `PostArchive` and `ProjectList`; centered wireframe `404` page with `返回首页` / `返回上一页` buttons and `/posts/` + `/projects/` quick-link band.
 
 ## 5. Layout Principles
 
-- **Container & Frame**: Fluid full-bleed `<section>` bands with `border-t` / `border-b` rules wrapping `.wrapper` (`max-width: min(90rem, calc(100vw - 2rem))` with left/right `1px` borders on `>= 48rem` / `768px`, `overflow-x: clip`).
-- **Spacing Unit & Padding**: `0.25rem` (`4px`) baseline. Standard band horizontal padding scales `px-5 sm:px-8 lg:px-10`. Grid gaps for wireframe cells use `gap-px bg-border` (1px hairline gutters); internal card grids use `gap-2.5` or `gap-3`.
-- **Breakpoints** (Tailwind v4 defaults): `sm: 640px (40rem)`, `md: 768px (48rem)` (outer wireframe rails appear, mobile menu switches to desktop nav, `PostCard` turns horizontal), `lg: 1024px (64rem)` (3-column skills & projects grids, sticky article TOC appears), `xl: 1280px (80rem)` (wider TOC `w-72`, larger article cover `580px`).
-- **Corner Geometry Convention**: Use **sharp `0px` (`rounded-none`)** for architectural bands, primary wireframe cards, hero CTAs, filter buttons, tags, cover frames, and empty states. Use **rounded (`0.625rem` / `rounded-lg`)** for shadcn/ui primitives (`Button`, `Dialog`), skill icon tiles, and timeline role cards.
-- **Motion & Scroll**: Smooth anchor scrolling with `scroll-padding-top: 6rem` and `scroll-margin-top: 6rem` on prose headings. View-transition theme wipe (`.theme-transition-dark` / `.theme-transition-light`), `slide-enter`, `vz-pulse-dot` (`2.2s`), and staggered `vz-card-in` (`0.38s cubic-bezier(0.22, 1, 0.36, 1)`, `--stagger * 35ms`). All ambient/entrance motion respects `prefers-reduced-motion: no-preference`.
+- **Container & Frame**: Full-width `<section>` backgrounds wrap `.wrapper` (`max-width: min(90rem, calc(100vw - 2rem))`, `border-left` / `border-right` at `>= 48rem`, `overflow-x: clip`). All horizontal band dividers stay contained inside `.wrapper` via `.wrapper--ticks` / `.wrapper--ticks-bottom`.
+- **Spacing Unit & Padding**: `0.25rem` (`4px`) baseline. Standard horizontal padding scales `px-5 sm:px-8 lg:px-10`. Sparse wireframe grids use `gap-px bg-border`; dense project cards use `gap-6 lg:gap-8` with `p-5 sm:p-8 lg:p-10` outer alignment.
+- **Breakpoints** (Tailwind v4 defaults): `sm: 640px`, `md: 768px` (outer wireframe rails appear, mobile menu switches to desktop nav, `/posts/` grid turns 2-column), `lg: 1024px` (homepage split hero & 2-col grids, `/projects/` 2-col card grid, sticky TOC appears), `xl: 1280px` (wider TOC `w-72`).
+- **Corner Geometry Convention**: Sharp `0px` (`rounded-none`) for wireframe bands, cards, hero/404 CTAs, filters, tags, cover frames, copy/share buttons, and empty states. Rounded (`0.625rem` / `rounded-lg`) for shadcn/ui primitives (`Button`, `Dialog`, `CodeBlock`). Full circle (`rounded-full`) for status/language dots and floating `BackToTop` / mobile TOC buttons.
+- **Motion & Scroll**: Smooth anchor scrolling with `scroll-padding-top: 6rem` and `scroll-margin-top: 6rem` on prose headings. View-transition theme wipe (`.theme-transition-dark` / `.theme-transition-light`) in `animations.css`. Transition animations respect `prefers-reduced-motion` where applicable (`BackToTop`).
 
 ## 6. Design System Notes for Stitch Generation
 
-- **Atmosphere Keywords**: Architectural wireframe minimalism, VoidZero-inspired hairline grid, corner tick intersections, zero drop shadows, stark `#ffffff` / `#0a0a0a` neutral monochrome, Inter Variable + monospace `//` technical eyebrows, violet-indigo hero text gradient (`.vz-shine-text`), sharp `0px` editorial frames paired with `10px` rounded UI primitives.
-- **Canonical Colors**: Surface `#ffffff` / `#0a0a0a`, Card `#ffffff` / `#171717`, Primary `#171717` / `#e5e5e5`, Muted `#f5f5f5` / `#262626`, Muted Text `#737373` / `#a1a1a1`, Border `#e5e5e5` / `rgba(255,255,255,0.1)`, Callouts Info `#0089df`, Warning `#ef9900`, Danger `#e7000b`, Tip `#a46bf5`, Success `#00ad5b`.
+- **Atmosphere Keywords**: Architectural wireframe minimalism, VoidZero-inspired contained hairline frame, corner tick intersections, zero drop shadows, stark `#ffffff` / `#0a0a0a` neutral monochrome, Inter Variable + monospace `//` technical eyebrows, static violet-indigo hero text gradient (`.vz-shine-text`), sharp `0px` editorial frames paired with `10px` rounded UI primitives.
+- **Canonical Colors**: Surface `#ffffff` / `#0a0a0a`, Popover `#ffffff` / `#171717`, Primary `#171717` / `#e5e5e5`, Muted `#f5f5f5` / `#262626`, Muted Text `#737373` / `#a1a1a1`, Border `#e5e5e5` / `rgba(255,255,255,0.1)`, Callouts Info `#0089df`, Warning `#ef9900`, Danger `#e7000b`, Tip `#a46bf5`, Success `#00ad5b`.
 - **Component Prompts for New Screens**:
-  - _Section Band Header_: "Create a full-width `#ffffff` band bordered top and bottom by `1px #e5e5e5` rules with `5px` triangular corner ticks at the left/right rails (`max-width: 1440px`), featuring a small uppercase monospace eyebrow (`// SECTION`) above a medium Inter heading on the left and a zero-padded mono count (`06 ITEMS`) aligned right."
-  - _Wireframe Grid Cards_: "Arrange cards inside a 3-column `1px` `#e5e5e5` hairline grid (`gap-px bg-border`, no shadows, sharp `0px` corners). Hovering shifts the cell to `#f5f5f5` at 60% opacity. Each cell shows a `2:1` bordered preview image, uppercase mono category label + status dot badge, crisp title, 2-line muted description, sharp mono tag chips, and a `border-t` action footer."
-  - _Editorial Detail Page_: "Pair a 2-column hero (left: back link, `// TAGS`, semibold title, mono date; right: `1200x630` cover image) with a sticky left table-of-contents sidebar separated by a `1px` vertical rail and a centered `768px` prose column where `h2` headings have top hairline rules and blockquotes have top and bottom hairline rules."
+  - _Contained Section Band Header_: "Create a `#ffffff` band inside a `max-width: 1440px` `1px #e5e5e5` outer vertical rail container with a top hairline rule and `5px` triangular corner ticks (rules do not bleed past the rails). Put a small uppercase mono eyebrow (`// SECTION`) above a medium Inter heading on the left and a zero-padded mono count (`04 PROJECTS`) on the right."
+  - _Dense Project Cards_: "Place cards in a 2-column grid with `32px` gaps and `40px` container padding on desktop. Give each card its own sharp `0px` `1px #e5e5e5` border (darkens subtly on hover), header + title above a `2:1` wireframe preview, 2-line muted description, bordered highlights box, mono tags, and a `border-t` action footer."
+  - _Editorial Detail Page_: "Pair a sticky left table-of-contents sidebar (`1px` right rail) with a centered `768px` prose column featuring a clean back link, title, `border-y` meta + copy buttons bar, `h2` top hairline dividers, top/bottom hairline blockquotes, and bottom Tags/Share and Prev/Next bands."
 
 ## Do's and Don'ts
 
 - **Do** use OKLCH CSS variables from `src/styles/theme.css` (`bg-background`, `text-foreground`, `border-border`, `text-callout-*`) so light and dark themes invert cleanly.
 - **Do** pair `Inter Variable` headings/body with `font-mono` technical eyebrows (`// LABEL`), dates, counts, and tag chips.
-- **Do** preserve the architectural outer `.wrapper` rails, `gap-px bg-border` grid seams, and corner ticks instead of adding drop shadows.
-- **Do** keep keyboard accessibility (`focus-visible:ring-3 focus-visible:ring-ring/50`) and gate animations with `prefers-reduced-motion: no-preference`.
-- **Don't** introduce arbitrary drop shadows, frosted glass blur, or bright unmapped brand colors outside `.vz-shine-text`, callouts, status dots, and language/brand icons.
-- **Don't** mix sharp wireframe card layouts with heavy rounded outer containers; reserve `rounded-lg` (`0.625rem`) for shadcn/ui controls, skill tiles, and timeline role cards.
+- **Do** keep horizontal band dividers contained within `.wrapper` via `.wrapper--ticks` / `.wrapper--ticks-bottom`, and separate dense cards with explicit gaps + individual borders.
+- **Do** keep keyboard accessibility (`focus-visible:ring-3 focus-visible:ring-ring/50`).
+- **Don't** introduce arbitrary drop shadows, frosted glass blur on structural bands, or bright unmapped brand colors outside `.vz-shine-text`, callouts, status dots, and language color dots.
+- **Don't** mix sharp wireframe card layouts with heavy rounded outer containers; reserve `rounded-lg` (`0.625rem`) for shadcn/ui controls and `CodeBlock`.

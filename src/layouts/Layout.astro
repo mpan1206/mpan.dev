@@ -99,10 +99,7 @@ const socialImageURL = ogImage ? new URL(ogImage, site.meta.url).href : undefine
   <body class="flex min-h-svh flex-col bg-background font-sans text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
     <slot />
     <script>
-      import NProgress from 'nprogress'
       import '@/scripts/theme'
-
-      NProgress.configure({ showSpinner: false })
 
       // Keep the statically-rendered footer year current without a rebuild.
       function updateFooterYear(): void {
@@ -114,11 +111,7 @@ const socialImageURL = ogImage ? new URL(ogImage, site.meta.url).href : undefine
         el.textContent = now > start ? `${start}-${now}` : `${start}`
       }
 
-      document.addEventListener('astro:before-preparation', () => {
-        NProgress.start()
-      })
       document.addEventListener('astro:page-load', () => {
-        NProgress.done()
         updateFooterYear()
       })
     </script>

@@ -107,6 +107,7 @@ export interface PostLayoutProps {
   entry: CollectionEntry<'posts'>
   prevEntry: CollectionEntry<'posts'> | null
   nextEntry: CollectionEntry<'posts'> | null
+  relatedEntries?: CollectionEntry<'posts'>[]
 }
 
 export interface PostCardProps {

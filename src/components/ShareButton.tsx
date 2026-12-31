@@ -50,6 +50,9 @@ export function ShareButton({ url, title, description, targets }: ShareButtonPro
         )}
         <span>{copied ? '已复制' : '复制链接'}</span>
       </button>
+      <span aria-live="polite" role="status" className="sr-only">
+        {copied ? '文章链接已复制到剪贴板' : ''}
+      </span>
 
       {targets.length > 0 && (
         <DropdownMenu>

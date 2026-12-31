@@ -11,11 +11,31 @@ export async function getStaticPaths() {
     const index = postEntries.findIndex((p) => p.id === entry.id)
     const prevEntry = index + 1 < postEntries.length ? postEntries[index + 1] : null
     const nextEntry = index - 1 >= 0 ? postEntries[index - 1] : null
-    return { params: { slug }, props: { entry, prevEntry, nextEntry } }
+
+    const currentTags = new Set(entry.data.tags ?? [])
+    const relatedEntries = postEntries
+      .filter((candidate) => candidate.id !== entry.id)
+      .map((candidate) => {
+        const sharedCount = (candidate.data.tags ?? []).filter((tag) => currentTags.has(tag)).length
+        return { candidate, sharedCount }
+      })
+      .sort((a, b) => {
+        if (b.sharedCount !== a.sharedCount) return b.sharedCount - a.sharedCount
+        return b.candidate.data.publishDate.valueOf() - a.candidate.data.publishDate.valueOf()
+      })
+      .slice(0, 2)
+      .map((item) => item.candidate)
+
+    return { params: { slug }, props: { entry, prevEntry, nextEntry, relatedEntries } }
   })
 }
 
-const { entry, prevEntry, nextEntry } = Astro.props
+const { entry, prevEntry, nextEntry, relatedEntries } = Astro.props
 ---
 
-<PostLayout entry={entry} prevEntry={prevEntry} nextEntry={nextEntry} />
+<PostLayout
+  entry={entry}
+  prevEntry={prevEntry}
+  nextEntry={nextEntry}
+  relatedEntries={relatedEntries}
+/>

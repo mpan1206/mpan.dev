@@ -5,8 +5,8 @@ interface Props extends TableOfContentsProps {}
 
 const { headings } = Astro.props
 
-// Filter headings (usually depth 2 and 3 are enough for a sidebar)
-const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
+// Render h2 and h3 headings for complete desktop outline navigation
+const filteredHeadings = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3)
 ---
 
 <nav
@@ -14,9 +14,21 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
   class="slide-enter hidden-scrollbar max-h-[calc(100vh-8rem)] overflow-y-auto"
   style="--enter-stage: 3;"
 >
-  <p class="mb-4 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-    // Outline
-  </p>
+  <div class="mb-5 border-b border-border pb-4">
+    <div class="mb-2 flex items-center justify-between font-mono text-xs text-muted-foreground">
+      <span class="uppercase">// On This Page</span>
+      <span id="toc-progress-percent" class="font-medium text-foreground tabular-nums">
+        0%
+      </span>
+    </div>
+    <div class="h-[2px] w-full bg-border">
+      <div
+        id="toc-progress-bar"
+        class="h-[2px] w-0 bg-foreground transition-[width] duration-100 ease-out"
+      ></div>
+    </div>
+  </div>
+
   {filteredHeadings.length === 0 ? (
     <p class="text-sm text-muted-foreground">暂无目录</p>
   ) : (
@@ -27,11 +39,14 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
         class="pointer-events-none absolute -left-px w-px bg-foreground opacity-0 transition-[top,height,opacity] duration-200 ease-out"
       ></span>
       <ul id="toc" class="flex flex-col text-sm text-muted-foreground">
-        {filteredHeadings.map((heading) => (
+        {filteredHeadings.map((heading, idx) => (
           <li class={heading.depth === 3 ? 'pl-3' : ''}>
             <a
               href={`#${heading.slug}`}
-              class="block truncate py-1.5 pl-4 text-muted-foreground transition-colors hover:text-foreground"
+              class:list={[
+                'block truncate rounded-sm py-1.5 pl-4 transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+                idx === 0 ? 'font-medium text-foreground' : 'text-muted-foreground',
+              ]}
             >
               {heading.text}
             </a>
@@ -44,6 +59,8 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
 
 <script>
   let observer: IntersectionObserver | null = null
+  let scrollHandler: (() => void) | null = null
+  let rafId: number | null = null
 
   function moveMarker(activeLink: HTMLElement | null) {
     const marker = document.getElementById('toc-marker')
@@ -57,23 +74,60 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
     marker.style.opacity = '1'
   }
 
-  function setupTocObserver() {
-    // Disconnect any previous observer from a prior navigation
+  function setActiveLink(tocLinks: NodeListOf<HTMLAnchorElement>, target: HTMLAnchorElement) {
+    tocLinks.forEach((link) => {
+      link.classList.remove('text-foreground', 'font-medium')
+      link.classList.add('text-muted-foreground')
+    })
+    target.classList.remove('text-muted-foreground')
+    target.classList.add('text-foreground', 'font-medium')
+    moveMarker(target)
+  }
+
+  function updateReadingProgress() {
+    const docEl = document.documentElement
+    const scrollable = Math.max(docEl.scrollHeight - window.innerHeight, 1)
+    const percent = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)))
+
+    const topTrack = document.getElementById('reading-progress-track')
+    const topBar = document.getElementById('reading-progress-bar')
+    const tocPercent = document.getElementById('toc-progress-percent')
+    const tocBar = document.getElementById('toc-progress-bar')
+
+    if (topTrack) topTrack.setAttribute('aria-valuenow', String(percent))
+    if (topBar) topBar.style.width = `${percent}%`
+    if (tocPercent) tocPercent.textContent = `${percent}%`
+    if (tocBar) tocBar.style.width = `${percent}%`
+  }
+
+  function cleanupToc() {
     observer?.disconnect()
     observer = null
+    if (scrollHandler) {
+      window.removeEventListener('scroll', scrollHandler)
+      scrollHandler = null
+    }
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId)
+      rafId = null
+    }
+  }
+
+  function setupTocObserver() {
+    cleanupToc()
 
     const headings = document.querySelectorAll('.prose h2, .prose h3')
     const tocLinks = document.querySelectorAll<HTMLAnchorElement>('#toc a')
+
+    if (tocLinks.length > 0) {
+      setActiveLink(tocLinks, tocLinks[0])
+    }
 
     if (headings.length > 0 && tocLinks.length > 0) {
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              tocLinks.forEach((link) => {
-                link.classList.remove('text-foreground', 'font-medium')
-                link.classList.add('text-muted-foreground')
-              })
               const targetHash = `#${entry.target.id}`
               const activeLink = Array.from(tocLinks).find((link) => {
                 try {
@@ -83,23 +137,30 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= 2)
                 }
               })
               if (activeLink) {
-                activeLink.classList.remove('text-muted-foreground')
-                activeLink.classList.add('text-foreground', 'font-medium')
-                moveMarker(activeLink)
+                setActiveLink(tocLinks, activeLink)
               }
             }
           })
         },
-        { rootMargin: '-100px 0px -80% 0px' }
+        { rootMargin: '-100px 0px -75% 0px' }
       )
 
       headings.forEach((heading) => observer!.observe(heading))
     }
+
+    scrollHandler = () => {
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(() => {
+        updateReadingProgress()
+        rafId = null
+      })
+    }
+
+    updateReadingProgress()
+    window.addEventListener('scroll', scrollHandler, { passive: true })
   }
 
+  setupTocObserver()
   document.addEventListener('astro:page-load', setupTocObserver)
-  document.addEventListener('astro:before-swap', () => {
-    observer?.disconnect()
-    observer = null
-  })
+  document.addEventListener('astro:before-swap', cleanupToc)
 </script>

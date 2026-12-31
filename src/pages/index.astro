@@ -97,32 +97,25 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
         <ul class="grid grid-cols-1 gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
           {skillDomains.map((domain, domainIdx) => (
             <li
-              class="vz-skill-card flex flex-col gap-5 bg-background p-5 transition-colors hover:bg-muted/25 sm:p-6"
+              class="vz-skill-card flex flex-col gap-5 bg-background p-5 sm:p-6"
               style={`--stagger: ${domainIdx};`}
             >
               <h3 class="text-base font-semibold tracking-tight text-foreground">{domain.title}</h3>
 
               <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {domain.items.map(({ name, href, Icon, color }) => (
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={name}
-                    style={`--tile-accent: ${color === 'currentColor' ? 'var(--foreground)' : color};`}
-                    class="vz-logo-tile group flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 py-3.5 text-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
+                {domain.items.map(({ name, Icon, color }) => (
+                  <div class="flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 py-3.5 text-center">
                     <span class="flex size-8 items-center justify-center">
                       <Icon
-                        className="vz-logo-tile-icon size-6"
+                        className="size-6"
                         style={color === 'currentColor' ? undefined : { color }}
                         aria-hidden="true"
                       />
                     </span>
-                    <span class="w-full truncate font-mono text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+                    <span class="w-full truncate font-mono text-[11px] font-medium text-muted-foreground">
                       {name}
                     </span>
-                  </a>
+                  </div>
                 ))}
               </div>
             </li>
@@ -162,18 +155,13 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
             {experiences.map((exp, idx) => {
               const isCurrent = Boolean(exp.current)
               return (
-                <li
-                  class="vz-skill-card group relative pb-10 last:pb-0"
-                  style={`--stagger: ${idx};`}
-                >
+                <li class="vz-skill-card relative pb-10 last:pb-0" style={`--stagger: ${idx};`}>
                   {/* Timeline node */}
                   <span
                     class:list={[
                       'absolute top-1.5 flex size-3.5 items-center justify-center rounded-full bg-background ring-4 ring-background',
                       '-left-[35px] sm:-left-[43px]',
-                      isCurrent
-                        ? 'border border-emerald-500/50'
-                        : 'border-2 border-border transition-colors group-hover:border-foreground/60',
+                      isCurrent ? 'border border-emerald-500/50' : 'border-2 border-border',
                     ]}
                     aria-hidden="true"
                   >
@@ -199,7 +187,7 @@ const heroSocials = config.social.filter((s) => s.placements.includes('hero'))
                   </div>
 
                   {/* Role card */}
-                  <div class="rounded-lg border border-border bg-background p-5 transition-colors group-hover:border-foreground/25 group-hover:bg-muted/25 sm:p-6">
+                  <div class="rounded-lg border border-border bg-background p-5 sm:p-6">
                     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <h3 class="text-base font-semibold tracking-tight text-foreground sm:text-lg">
                         {exp.role}

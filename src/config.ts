@@ -73,7 +73,7 @@ const config = defineConfig({
       name: 'rss',
       url: '/rss.xml',
       linkTitle: 'RSS 订阅',
-      placements: ['navbar'],
+      placements: ['navbar', 'footer'],
     },
   ],
   share: [

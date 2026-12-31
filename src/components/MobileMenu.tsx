@@ -15,7 +15,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ navLinks, children }) =>
             variant="ghost"
             size="icon"
             aria-label="打开菜单"
-            className="hover:bg-transparent focus-visible:ring-0 md:hidden"
+            className="hover:bg-transparent focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
           />
         }
       >
@@ -25,13 +25,13 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ navLinks, children }) =>
         <SheetHeader className="sr-only">
           <SheetTitle>导航菜单</SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col items-center gap-6">
+        <nav aria-label="移动端导航" className="flex flex-col items-center gap-6">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="text-lg font-medium tracking-wide text-foreground transition-colors hover:text-primary"
+              className="rounded-sm px-2 py-1 text-lg font-medium tracking-wide text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {link.label}
             </a>

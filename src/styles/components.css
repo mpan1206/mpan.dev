@@ -73,6 +73,22 @@
     pointer-events: none;
   }
 
+  /* Active navigation indicator */
+  .nav-active-link {
+    position: relative;
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+
+  .nav-active-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.625rem;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--foreground);
+  }
+
   /* Post prose hairline refinements */
   .post-prose h2 {
     border-top: 1px solid var(--border);

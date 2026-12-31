@@ -104,7 +104,7 @@ function CodeBlockCopyButton({
         data-copied={copied || undefined}
         variant={variant}
         size={size}
-        aria-label={copied ? 'Copied' : 'Copy'}
+        aria-label={copied ? '已复制' : '复制代码'}
         className={cn(className)}
         onClick={(event) => {
           onClick?.(event)
@@ -117,8 +117,8 @@ function CodeBlockCopyButton({
       >
         {copied ? <CheckIcon /> : <CopyIcon />}
       </Button>
-      <span aria-live="polite" className="sr-only">
-        {copied ? 'Copied' : ''}
+      <span aria-live="polite" role="status" className="sr-only">
+        {copied ? '已复制到剪贴板' : ''}
       </span>
     </>
   )

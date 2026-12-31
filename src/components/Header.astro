@@ -4,14 +4,20 @@ import { cn } from '@/lib/utils'
 import ThemeToggle from '@/components/ThemeToggle.astro'
 import { SocialIcon } from '@/components/SocialIcon'
 import MobileMenu from '@/components/MobileMenu'
-import Search from '@/components/search/Search'
 import { getAssetPath } from '@/utils/withBase'
 import config from '@/config'
 
+interface Props {
+  showReadingProgress?: boolean
+}
+
+const { showReadingProgress = false } = Astro.props
 const { site, nav, social } = config
 
 const navbarSocials = social.filter((s) => s.placements.includes('navbar'))
 const currentPath = Astro.url.pathname
+const isHome = currentPath === '/'
+const navItems = [{ href: '/', label: '首页' }, ...nav]
 ---
 
 <header class="sticky top-0 z-50 w-full border-b border-border bg-background">
@@ -20,7 +26,7 @@ const currentPath = Astro.url.pathname
       <div class="flex shrink-0 items-center">
         <a
           href="/"
-          class="flex items-center text-2xl font-bold text-foreground transition-colors hover:text-foreground/80"
+          class="flex items-center rounded-lg px-1 text-2xl font-bold text-foreground transition-colors outline-none hover:text-foreground/80 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {site.brand.logo ? (
             <>
@@ -51,13 +57,17 @@ const currentPath = Astro.url.pathname
         {/* Desktop nav */}
         <div class="hidden items-center gap-2 md:flex">
           <nav aria-label="主导航" class="flex items-center gap-2">
-            {nav.map((link) => {
-              const isCurrent = currentPath.startsWith(link.href)
+            {navItems.map((link) => {
+              const isCurrent = link.href === '/' ? isHome : currentPath.startsWith(link.href)
               return (
                 <a
                   href={link.href}
                   aria-current={isCurrent ? 'page' : undefined}
-                  class={cn(buttonVariants({ variant: 'ghost' }), 'text-base font-medium')}
+                  class={cn(
+                    buttonVariants({ variant: 'ghost' }),
+                    'text-base font-medium',
+                    isCurrent && 'nav-active-link'
+                  )}
                 >
                   {link.label}
                 </a>
@@ -78,15 +88,13 @@ const currentPath = Astro.url.pathname
           ))}
         </div>
 
-        <Search client:idle />
-
         <div class="hidden md:flex">
           <ThemeToggle />
         </div>
 
         {/* Mobile nav */}
         <div class="flex md:hidden">
-          <MobileMenu client:media="(max-width: 767px)" navLinks={nav}>
+          <MobileMenu client:media="(max-width: 767px)" navLinks={navItems}>
             <div class="flex items-center justify-center gap-6 pt-4">
               {navbarSocials.map((social) => (
                 <a
@@ -107,4 +115,20 @@ const currentPath = Astro.url.pathname
       </div>
     </div>
   </div>
+  {showReadingProgress && (
+    <div
+      id="reading-progress-track"
+      aria-label="文章阅读进度"
+      aria-valuemax="100"
+      aria-valuemin="0"
+      aria-valuenow="0"
+      role="progressbar"
+      class="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] w-full bg-transparent"
+    >
+      <div
+        id="reading-progress-bar"
+        class="h-full w-0 bg-foreground transition-[width] duration-100 ease-out"
+      ></div>
+    </div>
+  )}
 </header>

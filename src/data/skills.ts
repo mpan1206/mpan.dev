@@ -65,14 +65,12 @@ export interface SkillItem {
 }
 
 export interface SkillDomain {
-  eyebrow: string
   title: string
   items: SkillItem[]
 }
 
 export const skillDomains: SkillDomain[] = [
   {
-    eyebrow: 'Frontend',
     title: 'React 生态',
     items: [
       { name: 'React', href: 'https://react.dev/', Icon: SiReact, color: '#61DAFB' },
@@ -96,7 +94,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'Frontend',
     title: 'Vue 生态',
     items: [
       { name: 'Vue 2/3', href: 'https://vuejs.org/', Icon: SiVuedotjs, color: '#4FC08D' },
@@ -120,7 +117,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'Native',
     title: '鸿蒙原生',
     items: [
       {
@@ -144,7 +140,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'Cross-Platform',
     title: '跨端与微前端',
     items: [
       { name: 'Electron', href: 'https://www.electronjs.org/', Icon: SiElectron, color: '#47848F' },
@@ -164,7 +159,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'Realtime',
     title: '音视频与通信',
     items: [
       { name: 'WebRTC', href: 'https://webrtc.org/', Icon: SiWebrtc, color: 'currentColor' },
@@ -184,7 +178,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'Backend',
     title: '后端与数据库',
     items: [
       { name: 'Node.js', href: 'https://nodejs.org/', Icon: SiNodedotjs, color: '#5FA04E' },
@@ -200,7 +193,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'Infra',
     title: 'DevOps 运维',
     items: [
       { name: 'Docker', href: 'https://www.docker.com/', Icon: SiDocker, color: '#2496ED' },
@@ -212,7 +204,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'Exploration',
     title: 'Web 前沿探索',
     items: [
       { name: 'Astro', href: 'https://astro.build/', Icon: SiAstro, color: '#FF5D01' },
@@ -228,7 +219,6 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
-    eyebrow: 'AI Workflow',
     title: 'Agentic Coding',
     items: [
       {

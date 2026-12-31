@@ -17,9 +17,7 @@ const BUILT_WITH = [
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear()
   const yearRange = currentYear > START_YEAR ? `${START_YEAR}-${currentYear}` : `${START_YEAR}`
-  const footerSocials = config.social.filter(
-    (s) => s.placements.includes('hero') || s.placements.includes('navbar')
-  )
+  const footerSocials = config.social.filter((s) => s.placements.includes('footer'))
 
   return (
     <footer className="box-border w-full border-t border-border bg-background">

@@ -6,14 +6,15 @@ import { glob } from 'astro/loaders'
 
 const postsCollection = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    publishDate: z.date(),
-    tags: z.array(z.string()).optional(),
-    image: z.string().optional(),
-    featured: z.boolean().optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      publishDate: z.date(),
+      tags: z.array(z.string()).optional(),
+      image: image().optional(),
+      featured: z.boolean().optional(),
+    }),
 })
 
 const projectsCollection = defineCollection({

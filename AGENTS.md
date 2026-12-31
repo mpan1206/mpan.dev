@@ -22,9 +22,9 @@ Author: Min Pan (mpan1206). Site language: zh-CN. Live at <https://mpan.dev>.
 | Code blocks     | `astro-expressive-code` (github-light / github-dark themes)                                                |
 | Diagrams        | `rehype-mermaid` (build-time SVG rendering of standard ```mermaid code blocks)                             |
 | Search          | `pagefind` ^1 (post-build index, React UI in `src/components/search/`)                                     |
-| OG images       | `satori` ^0.67 + `sharp` — dynamic PNG generation (`src/lib/og/`, `src/pages/og.png.ts`)                   |
+| OG images       | Static `public/og.png` (default) + per-post images via frontmatter `image` (`src/assets/images/*`)         |
 | Icons           | `lucide-react` + `react-icons` (for social/share icons)                                                    |
-| Font            | Inter Variable (`@fontsource-variable/inter`) + Noto Sans SC Bold (OG images)                              |
+| Font            | Inter Variable (`@fontsource-variable/inter`)                                                              |
 | Language        | TypeScript strict (`extends: astro/tsconfigs/strict`), path alias `@/*` → `./src/*`                        |
 | Package manager | **pnpm** only (`packageManager` pinned in `package.json`)                                                  |
 | Node            | `engines.node` `>=24.0.0`                                                                                  |
@@ -62,19 +62,16 @@ Config: `components.json` (style `base-nova`, CSS variables, aliases under `@/`)
 
 ```
 src/
-├── assets/                    # Assets processed by Vite (fonts, images)
-│   ├── fonts/                 # Custom local fonts
+├── assets/                    # Assets processed by Vite (images)
 │   └── images/                # Local images
 ├── pages/                     # Routes (.astro → URLs)
 │   ├── index.astro            # /
 │   ├── 404.astro              # 404
 │   ├── robots.txt.ts          # /robots.txt (dynamic)
 │   ├── rss.xml.ts             # /rss.xml
-│   ├── og.png.ts              # /og.png (default OG image)
 │   ├── posts/
 │   │   ├── index.astro        # /posts/ (blog listing)
-│   │   ├── [slug].astro       # /posts/:slug (blog post)
-│   │   └── [slug].png.ts      # /posts/:slug/og.png (per-post OG)
+│   │   └── [slug].astro       # /posts/:slug (blog post)
 │   └── projects/
 │       └── index.astro        # /projects/ (project listing)
 ├── layouts/                   # Layout shells
@@ -112,14 +109,7 @@ src/
 │   ├── posts/                 # Blog posts (.md / .mdx)
 │   └── projects/              # Project pages (.md / .mdx)
 ├── lib/
-│   ├── utils.ts               # cn() — clsx + tailwind-merge
-│   └── og/                    # OG image generation (satori)
-│       ├── fonts.ts           # Font loading for OG images
-│       ├── renderer.ts        # Satori render pipeline
-│       ├── templates.ts       # OG image layout templates
-│       ├── theme.ts           # OG image color scheme
-│       ├── types.ts           # OG image types
-│       └── cache.ts           # Disk-backed PNG cache (.astro-cache/og-images)
+│   └── utils.ts               # cn() — clsx + tailwind-merge
 ├── utils/
 │   ├── getPostPaths.ts        # Collect post slugs for static paths
 │   ├── readingTime.ts         # Word-count based reading time
@@ -186,16 +176,9 @@ Import config with `import config from '@/config'`. Use `config.site.meta.title`
 
 Search is powered by [Pagefind](https://pagefind.app/), a static-search library. The build step runs `pagefind --site dist` after `astro build` to index the static output. The React search UI in `src/components/search/` consumes the Pagefind JS API via the `usePagefind` hook.
 
-### OG image generation
+### OG images
 
-Dynamic Open Graph images are generated at build time using `satori` (JSX → SVG → sharp → PNG). The pipeline lives in `src/lib/og/`:
-
-- `fonts.ts` loads Inter + Noto Sans SC Bold
-- `templates.ts` defines the image layout as JSX
-- `renderer.ts` wraps satori + sharp
-- `cache.ts` provides a disk-backed PNG cache in `.astro-cache/og-images/`
-
-Endpoints: `/og.png` (default) and `/posts/:slug/og.png` (per-post).
+Posts use cover/OG images declared via the frontmatter `image` field (validated by Astro's `image()` schema helper, e.g. `image: '../../assets/images/<slug>.png'`, stored under `src/assets/images/`). Pages without an explicit `image` fall back to the static default `public/og.png` configured at `site.brand.ogImage`.
 
 ### Components & class names
 

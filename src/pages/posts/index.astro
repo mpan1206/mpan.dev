@@ -20,7 +20,7 @@ const archivePosts: ArchivePostItem[] = sortedPosts.map((post) => ({
   title: post.data.title,
   description: post.data.description,
   href: getPostUrl(post.id),
-  image: post.data.image,
+  image: post.data.image?.src,
   publishDate: post.data.publishDate.toISOString(),
   formattedDate: formatMonoDate(post.data.publishDate),
   tags: post.data.tags ?? [],

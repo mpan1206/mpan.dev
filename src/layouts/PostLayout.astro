@@ -16,7 +16,7 @@ import Callout from '@/components/Callout'
 import MdxPre from '@/components/MdxPre.astro'
 import { formatMonoDate } from '@/utils/formatDate'
 import { getReadingTime } from '@/utils/readingTime'
-import { getPostCoverImage, getPostUrl } from '@/utils/getPostPaths'
+import { getPostUrl } from '@/utils/getPostPaths'
 import { generateShareUrl } from '@/utils/share-url'
 import config from '@/config'
 import type { PostLayoutProps } from '@/types'
@@ -37,10 +37,10 @@ const postUrl = getPostUrl(entry.id)
 const fullUrl = new URL(postUrl, site.meta.url).href
 const prevUrl = prevEntry ? getPostUrl(prevEntry.id) : null
 const nextUrl = nextEntry ? getPostUrl(nextEntry.id) : null
-const coverImage = getPostCoverImage(entry.id, entry.data.image)
-const ogImage = new URL(coverImage, Astro.url).href
+const coverImage = entry.data.image?.src
+const ogImage = new URL(coverImage ?? site.brand.ogImage, Astro.url).href
 const formattedDate = formatMonoDate(entry.data.publishDate)
-const showInlineCover = Boolean(entry.data.image) || entry.id === 'frontend-testing'
+const showInlineCover = Boolean(coverImage)
 const tags = entry.data.tags ?? []
 
 const structuredData = {
@@ -137,7 +137,7 @@ const structuredData = {
                 <PostFeaturedCover
                   id={entry.id}
                   title={entry.data.title}
-                  image={entry.data.image}
+                  image={coverImage}
                   tags={tags}
                   readingTime={readingTime}
                   formattedDate={formattedDate}

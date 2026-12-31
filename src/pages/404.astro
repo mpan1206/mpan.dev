@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro'
 import Main from '@/components/Main.astro'
 import Footer from '@/components/Footer.tsx'
 import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { Home, ArrowLeft } from 'lucide-react'
 ---
 
@@ -12,33 +13,49 @@ import { Home, ArrowLeft } from 'lucide-react'
 
   <Main flush>
     <section class="w-full grow">
-      <div class="wrapper flex h-full flex-col justify-center px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-        <div class="slide-enter-content max-w-2xl">
+      <div class="wrapper flex h-full flex-col items-center justify-center px-5 py-16 text-center sm:px-8 sm:py-24 lg:px-10">
+        <div class="slide-enter-content mx-auto max-w-2xl">
           <p class="mb-4 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            // Error 404
+            // Error 404 · Page Not Found
           </p>
           <h1 class="font-mono text-6xl font-semibold tracking-tighter text-foreground sm:text-8xl">
             404
           </h1>
-          <p class="mt-4 text-lg text-muted-foreground sm:text-xl">糟糕！您访问的页面不存在。</p>
+          <p class="mt-4 text-lg text-foreground sm:text-xl">
+            糟糕！您访问的页面不存在或已被移动。
+          </p>
+          <p class="mt-2 text-sm text-muted-foreground">
+            您可以返回首页或上一页，也可通过下方精选入口继续浏览。
+          </p>
 
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="/" class={buttonVariants({ size: 'lg', className: 'rounded-none font-mono' })}>
-              <Home className="size-4" />
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="/"
+              class={cn(
+                buttonVariants({ size: 'lg' }),
+                'h-10 rounded-none border border-primary px-4 font-mono text-xs font-medium focus-visible:ring-3 focus-visible:ring-ring/50'
+              )}
+            >
+              <Home className="size-4" aria-hidden="true" />
               返回首页
             </a>
             <button
-              onclick="window.history.back()"
-              class={buttonVariants({
-                variant: 'outline',
-                size: 'lg',
-                className: 'rounded-none font-mono',
-              })}
+              type="button"
+              onclick="window.history.length > 1 ? window.history.back() : (window.location.href = '/')"
+              title="有浏览历史时返回上一页，否则自动返回首页"
+              class={cn(
+                buttonVariants({ variant: 'outline', size: 'lg' }),
+                'h-10 cursor-pointer rounded-none border border-border px-4 font-mono text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+              )}
             >
-              <ArrowLeft className="size-4" />
+              <ArrowLeft className="size-4" aria-hidden="true" />
               返回上一页
             </button>
           </div>
+
+          <p class="mt-3 font-mono text-xs text-muted-foreground">
+            提示：「返回上一页」仅在存在历史记录时生效（否则自动回退至首页）。
+          </p>
         </div>
       </div>
     </section>
@@ -51,28 +68,32 @@ import { Home, ArrowLeft } from 'lucide-react'
         >
           <a
             href="/posts/"
-            class="group flex flex-col gap-2 p-5 transition-colors hover:bg-muted/60 sm:p-8"
+            class="group flex flex-col gap-2 p-5 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8"
           >
             <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // Blog
+              // Blog · 技术文章
             </span>
             <span class="text-lg font-medium text-foreground transition-colors group-hover:text-primary">
-              浏览最新文章
+              浏览最新文章 →
             </span>
-            <span class="text-sm text-muted-foreground">关于设计与工程的思考、教程和见解。</span>
+            <span class="text-sm text-muted-foreground">
+              关于前端架构、Astro 与工程效率的深度思考与实践。
+            </span>
           </a>
 
           <a
             href="/projects/"
-            class="group flex flex-col gap-2 p-5 transition-colors hover:bg-muted/60 sm:p-8"
+            class="group flex flex-col gap-2 p-5 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-8"
           >
             <span class="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              // Projects
+              // Projects · 开源项目
             </span>
             <span class="text-lg font-medium text-foreground transition-colors group-hover:text-primary">
-              查看开源项目
+              查看开源作品 →
             </span>
-            <span class="text-sm text-muted-foreground">我创建或维护的开源项目与实践。</span>
+            <span class="text-sm text-muted-foreground">
+              CLI 脚手架、自动化工程配置与个人开源实验。
+            </span>
           </a>
         </nav>
       </div>

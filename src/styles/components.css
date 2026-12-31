@@ -23,8 +23,7 @@
     border-bottom: 1px solid var(--border);
   }
 
-  .wrapper--ticks::before,
-  .tick-left::before {
+  .wrapper--ticks::before {
     content: '';
     position: absolute;
     top: -5px;
@@ -38,8 +37,7 @@
     pointer-events: none;
   }
 
-  .wrapper--ticks::after,
-  .tick-right::after {
+  .wrapper--ticks::after {
     content: '';
     position: absolute;
     top: -5px;
@@ -218,19 +216,5 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-
-  .vz-status-dot {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: vz-pulse-dot 2.2s ease-in-out infinite;
-    }
-  }
-
-  /* Visual skill logo cards & motion */
-  .vz-skill-card {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: vz-card-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(var(--stagger, 0) * 35ms);
-    }
   }
 }

@@ -3,16 +3,13 @@ type Props = {
   pageTitle?: string
   pageDesc?: string
   class?: string
-  recordBackUrl?: boolean
   flush?: boolean
 }
 
-const { pageTitle, pageDesc, class: className, recordBackUrl = true, flush = false } = Astro.props
-
-const backUrl = recordBackUrl ? Astro.url.pathname : undefined
+const { pageTitle, pageDesc, class: className, flush = false } = Astro.props
 ---
 
-<main id="main-content" data-backurl={backUrl} class="flex w-full grow flex-col">
+<main id="main-content" class="flex w-full grow flex-col">
   {flush ? (
     <slot />
   ) : (
@@ -36,17 +33,3 @@ const backUrl = recordBackUrl ? Astro.url.pathname : undefined
     </div>
   )}
 </main>
-
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const mainContent: HTMLElement | null = document.querySelector('#main-content')
-    const backUrl = mainContent?.dataset?.backurl
-    if (backUrl) {
-      try {
-        sessionStorage.setItem('backUrl', backUrl)
-      } catch {
-        // Ignore storage errors (e.g. private mode or quota exceeded)
-      }
-    }
-  })
-</script>

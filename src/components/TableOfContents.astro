@@ -9,11 +9,7 @@ const { headings } = Astro.props
 const filteredHeadings = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3)
 ---
 
-<nav
-  aria-label="文章目录"
-  class="slide-enter hidden-scrollbar max-h-[calc(100vh-8rem)] overflow-y-auto"
-  style="--enter-stage: 3;"
->
+<nav aria-label="文章目录" class="hidden-scrollbar max-h-[calc(100vh-8rem)] overflow-y-auto">
   <p class="mb-4 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
     // On This Page
   </p>
